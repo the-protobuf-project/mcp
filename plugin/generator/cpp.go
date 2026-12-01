@@ -115,6 +115,9 @@ func (g *CppFileGenerator) buildCppParams(dir, stem string) CppTplParams {
 		methods := make(map[string]CppMethodInfo)
 
 		for _, meth := range svc.Methods {
+			if !includeMethod(meth) {
+				continue
+			}
 			if meth.Desc.IsStreamingClient() || meth.Desc.IsStreamingServer() {
 				continue
 			}
