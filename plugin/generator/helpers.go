@@ -6,9 +6,28 @@ package generator
 import (
 	"strings"
 
+	mcppb "github.com/the-protobuf-project/mcp/protobuf/mcppb"
 	"github.com/the-protobuf-project/protokit/naming"
 	"google.golang.org/protobuf/compiler/protogen"
+	"google.golang.org/protobuf/proto"
 )
+
+// hasMCPAnnotation reports whether the RPC carries at least one method-level MCP
+// option: (mcp.v1.tool), (mcp.v1.prompt) or (mcp.v1.elicitation).
+//
+// It tests presence, not content, so an empty `option (mcp.v1.tool) = {};` counts:
+// that is the shortest way to opt an RPC in. Reading the extension with
+// proto.GetExtension would not do, since it returns an empty message for an unset
+// message-typed extension.
+func hasMCPAnnotation(meth *protogen.Method) bool {
+	opts := meth.Desc.Options()
+	if opts == nil {
+		return false
+	}
+	return proto.HasExtension(opts, mcppb.E_Tool) ||
+		proto.HasExtension(opts, mcppb.E_Prompt) ||
+		proto.HasExtension(opts, mcppb.E_Elicitation)
+}
 
 // toSnakeCase converts a CamelCase string to snake_case, treating an acronym as
 // one word ("GetHTTPConfig" -> "get_http_config").
