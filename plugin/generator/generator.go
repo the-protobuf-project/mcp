@@ -172,9 +172,6 @@ func (g *FileGenerator) buildParams() TplParams {
 		methods := make(map[string]MethodInfo)
 
 		for _, meth := range svc.Methods {
-			if !includeMethod(meth) {
-				continue
-			}
 			// Skip client-streaming; support unary and server-streaming (progress) RPCs.
 			if meth.Desc.IsStreamingClient() {
 				continue

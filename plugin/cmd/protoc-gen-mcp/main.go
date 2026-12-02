@@ -67,22 +67,11 @@ func main() {
 		"Declare each tool's outputSchema (optional in MCP).",
 	)
 
-	tools := flags.String(
-		"tools",
-		string(generator.ToolsAll),
-		`Which RPCs become tools: "all" (every eligible RPC) or "annotated" (only RPCs carrying an mcp.v1 option).`,
-	)
-
 	generator.PluginVersion = resolveVersion()
 
 	protogen.Options{
 		ParamFunc: flags.Set,
 	}.Run(func(gen *protogen.Plugin) error {
-		selection, err := generator.ParseToolSelection(*tools)
-		if err != nil {
-			return err
-		}
-		generator.Tools = selection
 		generator.Schemas = generator.SchemaOptions{
 			MaxEnumValues:     *maxEnumValues,
 			ShortDescriptions: *shortDescriptions,
