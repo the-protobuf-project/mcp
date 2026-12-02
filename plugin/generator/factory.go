@@ -167,7 +167,7 @@ func cppSharedFileIndex(files []*protogen.File) int {
 	for i, f := range files {
 		for _, svc := range f.Services {
 			for _, meth := range svc.Methods {
-				if includeMethod(meth) && !meth.Desc.IsStreamingClient() && !meth.Desc.IsStreamingServer() {
+				if !meth.Desc.IsStreamingClient() && !meth.Desc.IsStreamingServer() {
 					return i
 				}
 			}

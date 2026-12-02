@@ -89,9 +89,6 @@ func (g *RustFileGenerator) buildRsParams() RsTplParams {
 			return string(ident.GoName)
 		}
 		for _, meth := range svc.Methods {
-			if !includeMethod(meth) {
-				continue
-			}
 			if meth.Desc.IsStreamingClient() {
 				continue
 			}
