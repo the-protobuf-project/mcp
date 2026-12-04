@@ -38,6 +38,7 @@ archives:
       {{- else }}{{ .Arch }}{{ end }}
     files:
       - LICENSE
+      - NOTICE
       - README.md
     format_overrides:
       - goos: windows
