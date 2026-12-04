@@ -42,6 +42,7 @@ type CppTplParams struct {
 	ServiceBasePaths  map[string]string
 	ServiceOpts       map[string]*MCPServiceOpts
 	CrateName         string // e.g. "todo_mcp_cpp"
+	CrateLicense      string // SPDX expression for Cargo.toml; empty writes none
 	McpCcPath         string // e.g. "todo/v1/todo_service.mcp.cc"
 	GenRoot           string // e.g. ".." (relative to rust/)
 	FirstServiceName  string // e.g. "TodoService"
@@ -235,6 +236,7 @@ func (g *CppFileGenerator) buildCppParams(dir, stem string) CppTplParams {
 		ServiceBasePaths:  serviceBasePaths,
 		ServiceOpts:       serviceOpts,
 		CrateName:         crateName,
+		CrateLicense:      RustLicense,
 		McpCcPath:         mcpCcPath,
 		GenRoot:           genRoot,
 		FirstServiceName:  firstSvcName,

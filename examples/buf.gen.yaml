@@ -56,3 +56,6 @@ plugins:
     opt:
       - lang=cpp
       - paths=source_relative
+      # The generated rust/ crate is this repository's example, so it carries
+      # the repository's license. Without the option the crate has none.
+      - rust_license=Apache-2.0
