@@ -1,3 +1,12 @@
+# Dependabot: automated dependency updates
+# https://docs.github.com/en/code-security/dependabot
+#
+# Note: C++ (Makefile) uses pkg-config for grpc/protobuf — no Dependabot support.
+# The C++ bridge uses Rust (examples/proto/generated/cpp/rust) — covered by cargo.
+#
+# Dependabot PRs are not auto-merged: walle (the tpp-walle GitHub App) routes
+# them to Infra & Devops, and a person merges once CI is green.
+
 version: 2
 updates:
   - package-ecosystem: "gomod"
@@ -7,6 +16,11 @@ updates:
       - "/examples/mime"
     schedule:
       interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "go"
     # One PR per ecosystem and directory for minor and patch updates;
     # majors still arrive on their own so breaking bumps get a review.
     groups:
@@ -16,20 +30,48 @@ updates:
     # The BSR SDKs are generated from this repo's own releases.
     ignore:
       - dependency-name: "buf.build/gen/go/the-protobuf-project/*"
+
   - package-ecosystem: "cargo"
     directories:
       - "/examples/mime/rust"
       - "/examples/rust"
     schedule:
       interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "rust"
+      - "examples"
     groups:
       cargo-minor-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+
+  - package-ecosystem: "cargo"
+    directory: "/examples/proto/generated/cpp/rust"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "rust"
+      - "cpp"
+    groups:
+      cargo-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "ci"
     groups:
       github-actions-minor-patch:
         patterns: ["*"]
