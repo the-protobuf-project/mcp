@@ -73,6 +73,18 @@ func main() {
 		`Which RPCs become tools: "all" (every eligible RPC) or "annotated" (only RPCs carrying (mcp.v1.tool)).`,
 	)
 
+	// Validated as it is parsed, so a bad value fails the run before anything is
+	// generated. Unset, generated crates carry no license field.
+	flags.Func(
+		"rust_license",
+		"SPDX license expression written into generated Rust crates' Cargo.toml (unset = no license field).",
+		func(s string) error {
+			license, err := generator.ParseRustLicense(s)
+			generator.RustLicense = license
+			return err
+		},
+	)
+
 	generator.PluginVersion = resolveVersion()
 
 	protogen.Options{

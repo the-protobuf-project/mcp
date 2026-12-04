@@ -519,6 +519,7 @@ module, and the Go runtime comes from
 | `max_enum_values` | integer, default `0` (all)   | Enums with more values become a pattern on their common prefix, with examples |
 | `short_descriptions` | `true`, default `false`   | Below the request and the messages it holds, a field description keeps its first sentence |
 | `output_schema`  | `false`, default `true`       | Declare each tool's `outputSchema` (optional in MCP)     |
+| `rust_license`   | SPDX expression, default unset | `license` of the generated Rust crate's `Cargo.toml` (C++ target's `rust/` bridge) |
 
 A tool's schema writes a message or enum used by several fields once, under
 its `$defs`, and refers to it from each (`$ref`); a message on a cycle is a
@@ -526,6 +527,14 @@ its `$defs`, and refers to it from each (`$ref`); a message on a cycle is a
 vocabularies with large code lists and long documentation: an agent reads
 every tool's schema into its context. The server validates every request in
 full whatever the schema states.
+
+`rust_license` applies only where the plugin writes a crate manifest: the C++
+target's `rust/Cargo.toml` (`lang=cpp` or `all`). The Go and Rust targets emit
+source files only, so it changes nothing there. Unset, the `[package]` table
+has no `license` field, since generated code belongs to you and the plugin does
+not choose its license. Any SPDX expression is accepted (`MIT OR Apache-2.0`),
+but not quotes, backslashes or newlines, and, as with every plugin option, not
+commas. cargo checks the expression itself when the crate is published.
 
 ## Generated Code
 
