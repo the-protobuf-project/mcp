@@ -70,7 +70,7 @@ func main() {
 	tools := flags.String(
 		"tools",
 		string(generator.ToolsAll),
-		`Which RPCs become tools: "all" (every eligible RPC) or "annotated" (only RPCs carrying an mcp.v1 option).`,
+		`Which RPCs become tools: "all" (every eligible RPC) or "annotated" (only RPCs carrying (mcp.v1.tool)).`,
 	)
 
 	generator.PluginVersion = resolveVersion()

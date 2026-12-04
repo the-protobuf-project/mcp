@@ -9,6 +9,7 @@ import (
 
 	mcppb "github.com/the-protobuf-project/mcp/protobuf/mcppb"
 	"github.com/the-protobuf-project/protokit/factory"
+	"google.golang.org/genproto/googleapis/api/annotations"
 	"google.golang.org/protobuf/compiler/protogen"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/descriptorpb"
@@ -57,10 +58,12 @@ func TestDefaultSelectionIsAll(t *testing.T) {
 
 // selectionPlugin compiles one service with three unary RPCs: Exposed carries
 // (mcp.v1.tool), Prompted only (mcp.v1.prompt), and Unlisted nothing.
+// Prompted's name is in its prompt id too, so its absence from the output means
+// neither the tool nor the prompt was generated.
 func selectionPlugin(t *testing.T) *protogen.Plugin {
 	t.Helper()
 	prompt := &descriptorpb.MethodOptions{}
-	proto.SetExtension(prompt, mcppb.E_Prompt, &mcppb.McpPrompt{})
+	proto.SetExtension(prompt, mcppb.E_Prompt, &mcppb.McpPrompt{Id: proto.String("prompted_prompt")})
 
 	m := func(name string, opts *descriptorpb.MethodOptions) *descriptorpb.MethodDescriptorProto {
 		return &descriptorpb.MethodDescriptorProto{
@@ -128,13 +131,13 @@ func TestToolSelectionPerLanguage(t *testing.T) {
 			t.Run("annotated exposes only annotated RPCs", func(t *testing.T) {
 				useTools(t, ToolsAnnotated)
 				out := generateLang(t, lang)
-				for _, name := range []string{"Exposed", "Prompted"} {
-					if !strings.Contains(out, strings.ToLower(name)) {
-						t.Errorf("%s missing from output", name)
-					}
+				if !strings.Contains(out, "exposed") {
+					t.Error("Exposed missing from output")
 				}
-				if strings.Contains(out, "unlisted") {
-					t.Error("unannotated RPC Unlisted was generated")
+				for _, name := range []string{"Prompted", "Unlisted"} {
+					if strings.Contains(out, strings.ToLower(name)) {
+						t.Errorf("RPC %s without (mcp.v1.tool) was generated", name)
+					}
 				}
 			})
 		})
@@ -182,8 +185,8 @@ func TestUnknownSelectionFailsClosed(t *testing.T) {
 	for _, m := range plugin.FilesByPath["sel/v1/sel.proto"].Services[0].Methods {
 		got[m.GoName] = includeMethod(m)
 	}
-	if !got["Exposed"] || !got["Prompted"] || got["Unlisted"] {
-		t.Errorf("got %v, want Exposed and Prompted selected, Unlisted not", got)
+	if !got["Exposed"] || got["Prompted"] || got["Unlisted"] {
+		t.Errorf("got %v, want only Exposed selected", got)
 	}
 }
 
@@ -227,7 +230,7 @@ func withTool(tool *mcppb.McpToolOptions) *descriptorpb.MethodOptions {
 	return opts
 }
 
-func TestHasMCPAnnotation(t *testing.T) {
+func TestHasToolAnnotation(t *testing.T) {
 	prompt := &descriptorpb.MethodOptions{}
 	proto.SetExtension(prompt, mcppb.E_Prompt, &mcppb.McpPrompt{})
 
@@ -252,16 +255,16 @@ func TestHasMCPAnnotation(t *testing.T) {
 		{"empty (mcp.v1.tool) = {} counts: presence, not content", withTool(&mcppb.McpToolOptions{}), true},
 		{"(mcp.v1.tool) with a description", withTool(&mcppb.McpToolOptions{Description: proto.String("Does a thing.")}), true},
 		{"(mcp.v1.tool) with only a zero-valued bool", withTool(&mcppb.McpToolOptions{ReadOnly: proto.Bool(false)}), true},
-		{"(mcp.v1.prompt) alone", prompt, true},
-		{"(mcp.v1.elicitation) alone", elicit, true},
-		{"MCP option next to an unrelated one", mixed, true},
+		{"(mcp.v1.prompt) alone does not opt in", prompt, false},
+		{"(mcp.v1.elicitation) alone does not opt in", elicit, false},
+		{"tool option next to an unrelated one", mixed, true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			meth := methodWithOptions(t, tt.opts)
-			if got := hasMCPAnnotation(meth); got != tt.want {
-				t.Errorf("hasMCPAnnotation = %v, want %v", got, tt.want)
+			if got := hasToolAnnotation(meth); got != tt.want {
+				t.Errorf("hasToolAnnotation = %v, want %v", got, tt.want)
 			}
 		})
 	}
@@ -269,7 +272,7 @@ func TestHasMCPAnnotation(t *testing.T) {
 
 // Presence must survive protoc's wire round trip, since that is how the plugin
 // receives options: an empty message extension is a zero-length field.
-func TestHasMCPAnnotationSurvivesWireRoundTrip(t *testing.T) {
+func TestHasToolAnnotationSurvivesWireRoundTrip(t *testing.T) {
 	b, err := proto.Marshal(withTool(&mcppb.McpToolOptions{}))
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
@@ -278,12 +281,12 @@ func TestHasMCPAnnotationSurvivesWireRoundTrip(t *testing.T) {
 	if err := proto.Unmarshal(b, opts); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	if !hasMCPAnnotation(methodWithOptions(t, opts)) {
+	if !hasToolAnnotation(methodWithOptions(t, opts)) {
 		t.Error("empty (mcp.v1.tool) lost its presence after a wire round trip")
 	}
 }
 
-func TestHasMCPAnnotationOnlyLooksAtTheGivenMethod(t *testing.T) {
+func TestHasToolAnnotationOnlyLooksAtTheGivenMethod(t *testing.T) {
 	req := &pluginpb.CodeGeneratorRequest{
 		FileToGenerate: []string{"svc.proto"},
 		ProtoFile: []*descriptorpb.FileDescriptorProto{{
@@ -310,9 +313,152 @@ func TestHasMCPAnnotationOnlyLooksAtTheGivenMethod(t *testing.T) {
 	}
 	got := map[string]bool{}
 	for _, m := range plugin.FilesByPath["svc.proto"].Services[0].Methods {
-		got[m.GoName] = hasMCPAnnotation(m)
+		got[m.GoName] = hasToolAnnotation(m)
 	}
 	if !got["Exposed"] || got["Internal"] {
 		t.Errorf("got %v, want Exposed=true Internal=false", got)
 	}
+}
+
+// streamingPlugin compiles a service whose RPCs are all annotated with
+// (mcp.v1.tool): a client stream, a server stream with the McpProgress
+// convention, and a plain server stream.
+func streamingPlugin(t *testing.T, methods ...string) *protogen.Plugin {
+	t.Helper()
+	all := map[string]*descriptorpb.MethodDescriptorProto{
+		"Upload": {Name: proto.String("Upload"), InputType: proto.String(".st.v1.Req"), OutputType: proto.String(".st.v1.Resp"),
+			ClientStreaming: proto.Bool(true), Options: withTool(&mcppb.McpToolOptions{})},
+		"Plain": {Name: proto.String("Plain"), InputType: proto.String(".st.v1.Req"), OutputType: proto.String(".st.v1.Resp"),
+			ServerStreaming: proto.Bool(true), Options: withTool(&mcppb.McpToolOptions{})},
+		"Unary": {Name: proto.String("Unary"), InputType: proto.String(".st.v1.Req"), OutputType: proto.String(".st.v1.Resp"),
+			Options: withTool(&mcppb.McpToolOptions{})},
+		"Hidden": {Name: proto.String("Hidden"), InputType: proto.String(".st.v1.Req"), OutputType: proto.String(".st.v1.Resp"),
+			ClientStreaming: proto.Bool(true)},
+	}
+	var ms []*descriptorpb.MethodDescriptorProto
+	for _, n := range methods {
+		ms = append(ms, all[n])
+	}
+	req := &pluginpb.CodeGeneratorRequest{
+		FileToGenerate: []string{"st/v1/st.proto"},
+		ProtoFile: []*descriptorpb.FileDescriptorProto{{
+			Name: proto.String("st/v1/st.proto"), Package: proto.String("st.v1"), Syntax: proto.String("proto3"),
+			Options:     &descriptorpb.FileOptions{GoPackage: proto.String("example.com/st/v1;stv1")},
+			MessageType: []*descriptorpb.DescriptorProto{{Name: proto.String("Req")}, {Name: proto.String("Resp")}},
+			Service:     []*descriptorpb.ServiceDescriptorProto{{Name: proto.String("StService"), Method: ms}},
+		}},
+	}
+	plugin, err := (protogen.Options{}).New(req)
+	if err != nil {
+		t.Fatalf("build plugin: %v", err)
+	}
+	return plugin
+}
+
+// An RPC the author marked but that cannot be a tool must fail the run under
+// tools=annotated instead of vanishing from the server.
+func TestAnnotatedUnsupportedRPCFails(t *testing.T) {
+	for _, tt := range []struct {
+		method, lang, want string
+	}{
+		{"Upload", LangGo, "client-streaming"},
+		{"Upload", LangRust, "client-streaming"},
+		{"Upload", LangCpp, "client-streaming"},
+		{"Plain", LangGo, "McpProgress"},
+		{"Plain", LangRust, "McpProgress"},
+		{"Plain", LangCpp, "not supported in C++"},
+	} {
+		t.Run(tt.method+"/"+tt.lang, func(t *testing.T) {
+			useTools(t, ToolsAnnotated)
+			err := Generate(streamingPlugin(t, tt.method, "Unary"), tt.lang, "")
+			if err == nil {
+				t.Fatal("generation succeeded, want an error naming the RPC")
+			}
+			for _, s := range []string{"st.v1.StService." + tt.method, tt.want} {
+				if !strings.Contains(err.Error(), s) {
+					t.Errorf("error %q does not mention %q", err, s)
+				}
+			}
+		})
+	}
+}
+
+// The check only concerns RPCs the author marked, and only under
+// tools=annotated: tools=all keeps skipping unsupported RPCs silently.
+func TestUnsupportedRPCSkippedWhenNotAsked(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		sel     ToolSelection
+		methods []string
+	}{
+		{"annotated, unsupported RPC unmarked", ToolsAnnotated, []string{"Hidden", "Unary"}},
+		{"all, unsupported RPC marked", ToolsAll, []string{"Upload", "Plain", "Unary"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			useTools(t, tt.sel)
+			for _, lang := range []string{LangGo, LangRust, LangCpp} {
+				plugin := streamingPlugin(t, tt.methods...)
+				if err := Generate(plugin, lang, ""); err != nil {
+					t.Errorf("%s: %v", lang, err)
+				}
+				if resp := plugin.Response(); resp.Error != nil {
+					t.Errorf("%s: %s", lang, resp.GetError())
+				}
+			}
+		})
+	}
+}
+
+// A hidden RPC must not advertise its response as a resource template.
+func TestAnnotatedSkipsResourcesOfHiddenRPCs(t *testing.T) {
+	plugin := resourcePlugin(t)
+	svc := plugin.FilesByPath["res/v1/res.proto"].Services[0]
+
+	useTools(t, ToolsAll)
+	if got := ExtractGoogleAPIResources(svc); len(got) != 2 {
+		t.Fatalf("tools=all: got %d resources, want 2: %+v", len(got), got)
+	}
+	useTools(t, ToolsAnnotated)
+	got := ExtractGoogleAPIResources(svc)
+	if len(got) != 1 || got[0].URITemplate != "book://shelves/{shelf}/books/{book}" {
+		t.Fatalf("tools=annotated: got %+v, want only the Book resource of the annotated GetBook", got)
+	}
+}
+
+// resourcePlugin compiles a service with two Get RPCs whose responses carry
+// google.api.resource: GetBook is annotated with (mcp.v1.tool), GetShelf is not.
+func resourcePlugin(t *testing.T) *protogen.Plugin {
+	t.Helper()
+	res := func(typ, singular, pattern string) *descriptorpb.MessageOptions {
+		o := &descriptorpb.MessageOptions{}
+		proto.SetExtension(o, annotations.E_Resource, &annotations.ResourceDescriptor{
+			Type: typ, Singular: singular, Pattern: []string{pattern},
+		})
+		return o
+	}
+	req := &pluginpb.CodeGeneratorRequest{
+		FileToGenerate: []string{"res/v1/res.proto"},
+		ProtoFile: []*descriptorpb.FileDescriptorProto{{
+			Name: proto.String("res/v1/res.proto"), Package: proto.String("res.v1"), Syntax: proto.String("proto3"),
+			Options: &descriptorpb.FileOptions{GoPackage: proto.String("example.com/res/v1;resv1")},
+			MessageType: []*descriptorpb.DescriptorProto{
+				{Name: proto.String("Req")},
+				{Name: proto.String("Book"), Options: res("library.example.com/Book", "book", "shelves/{shelf}/books/{book}")},
+				{Name: proto.String("Shelf"), Options: res("library.example.com/Shelf", "shelf", "shelves/{shelf}")},
+			},
+			Service: []*descriptorpb.ServiceDescriptorProto{{
+				Name: proto.String("Library"),
+				Method: []*descriptorpb.MethodDescriptorProto{
+					{Name: proto.String("GetBook"), InputType: proto.String(".res.v1.Req"), OutputType: proto.String(".res.v1.Book"),
+						Options: withTool(&mcppb.McpToolOptions{})},
+					{Name: proto.String("GetShelf"), InputType: proto.String(".res.v1.Req"), OutputType: proto.String(".res.v1.Shelf")},
+				},
+			}},
+		}},
+	}
+	plugin, err := (protogen.Options{}).New(req)
+	if err != nil {
+		t.Fatalf("build plugin: %v", err)
+	}
+	return plugin
 }

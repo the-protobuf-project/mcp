@@ -15,12 +15,16 @@ import (
 // google.api.resource annotations from response message types. Each unique
 // resource pattern is returned as an MCPResourceOpts with a URI template
 // derived from the pattern and a scheme based on the resource's singular name.
+//
+// Only RPCs the run selects as tools are scanned, so under tools=annotated a
+// hidden RPC does not advertise its response type as a resource. A resource
+// declared on the service is not affected.
 func ExtractGoogleAPIResources(svc *protogen.Service) []MCPResourceOpts {
 	seen := make(map[string]bool)
 	var resources []MCPResourceOpts
 
 	for _, meth := range svc.Methods {
-		if meth.Desc.IsStreamingClient() || meth.Desc.IsStreamingServer() {
+		if !includeMethod(meth) || meth.Desc.IsStreamingClient() || meth.Desc.IsStreamingServer() {
 			continue
 		}
 		msg := meth.Output

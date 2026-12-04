@@ -209,6 +209,9 @@ func Generate(gen *protogen.Plugin, lang, packageSuffix string) error {
 	if err != nil {
 		return err
 	}
+	if err := checkToolSelection(gen.Files, langs); err != nil {
+		return err
+	}
 	for _, l := range langs {
 		if err := tgt.Generate(ctx, model, l); err != nil {
 			return fmt.Errorf("target %s (%s): %w", tgt.Name(), l, err)

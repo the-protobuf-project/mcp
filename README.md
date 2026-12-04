@@ -283,9 +283,9 @@ rpc CreateItem(CreateItemRequest) returns (Item) {
 
 By default every eligible RPC becomes a tool. To publish a subset of a service,
 pass the `tools=annotated` [plugin option](#plugin-options) and mark the RPCs you
-want. An RPC counts as marked when it carries any method-level MCP annotation:
-`(mcp.v1.tool)`, `(mcp.v1.prompt)` or `(mcp.v1.elicitation)`. The shortest
-marker is an empty tool option:
+want with `(mcp.v1.tool)`. Only the tool option marks an RPC: `(mcp.v1.prompt)`
+and `(mcp.v1.elicitation)` on an unmarked RPC are generated with nothing. The
+shortest marker is an empty tool option:
 
 ```protobuf
 service TodoService {
@@ -308,12 +308,12 @@ service TodoService {
 protoc -I . -I path/to/mcp-protos --mcp_out=. --mcp_opt=lang=go,tools=annotated svc.proto
 ```
 
-The selection is the same for Go, Rust and C++. It only narrows which RPCs
-become tools, and the prompts and elicitations attached to them: resources
-detected from `google.api.resource` are still generated, and an RPC that is not
-a supported tool (client-streaming, or a server stream without `McpProgress`)
-stays excluded even when annotated. A service with no marked RPC generates no
-tools.
+The selection is the same for Go, Rust and C++. An unmarked RPC generates no
+tool, no prompt or elicitation, and no resource detected from its response's
+`google.api.resource`; resources declared on the service are unaffected. A
+marked RPC that cannot be a tool (client-streaming, a server stream without
+`McpProgress`, or any server stream in C++) fails generation rather than being
+dropped. A service with no marked RPC generates no tools.
 
 ### Prompt: `mcp.v1.prompt`
 
@@ -515,7 +515,7 @@ module, and the Go runtime comes from
 | `module`         | Go module path                | Go module prefix for output path resolution              |
 | `package_suffix` | any string (Go only)          | Sub-package suffix for generated `.pb.mcp.go` files      |
 | `paths`          | `source_relative`             | Place output relative to the proto source (Rust)         |
-| `tools`          | `all` (default), `annotated`  | Which RPCs become tools: every eligible RPC, or only those with an `mcp.v1` annotation |
+| `tools`          | `all` (default), `annotated`  | Which RPCs become tools: every eligible RPC, or only those with `(mcp.v1.tool)` |
 | `max_enum_values` | integer, default `0` (all)   | Enums with more values become a pattern on their common prefix, with examples |
 | `short_descriptions` | `true`, default `false`   | Below the request and the messages it holds, a field description keeps its first sentence |
 | `output_schema`  | `false`, default `true`       | Declare each tool's `outputSchema` (optional in MCP)     |
