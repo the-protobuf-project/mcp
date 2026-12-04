@@ -167,7 +167,7 @@ func cppSharedFileIndex(files []*protogen.File) int {
 	for i, f := range files {
 		for _, svc := range f.Services {
 			for _, meth := range svc.Methods {
-				if !meth.Desc.IsStreamingClient() && !meth.Desc.IsStreamingServer() {
+				if includeMethod(meth) && !meth.Desc.IsStreamingClient() && !meth.Desc.IsStreamingServer() {
 					return i
 				}
 			}
@@ -207,6 +207,9 @@ func Generate(gen *protogen.Plugin, lang, packageSuffix string) error {
 
 	langs, err := resolveLanguages(tgt, lang)
 	if err != nil {
+		return err
+	}
+	if err := checkToolSelection(gen.Files, langs); err != nil {
 		return err
 	}
 	for _, l := range langs {
