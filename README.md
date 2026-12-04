@@ -487,7 +487,7 @@ themes, and audience/priority annotations.
 mcp/
 ├── go.mod                     # Root Go module (plugin)
 ├── go.work                    # Workspace (root + examples)
-├── MODULE.bazel               # Bazel module (also published to the BCR)
+├── MODULE.bazel               # Bazel module
 ├── Justfile                   # Common dev tasks
 ├── protobuf/                  # Publishable buf module (BSR)
 │   └── mcp/v1/                # MCP annotation .proto source files
