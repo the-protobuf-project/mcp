@@ -72,6 +72,12 @@ updates:
     labels:
       - "dependencies"
       - "ci"
+    ignore:
+      # dtolnay/rust-toolchain publishes branches for Rust versions that are not
+      # released yet (up to 1.120.0), and Dependabot proposes them as upgrades.
+      # The toolchain version is set by the `toolchain:` input instead; see
+      # https://github.com/dtolnay/rust-toolchain/pull/192.
+      - dependency-name: "dtolnay/rust-toolchain"
     groups:
       github-actions-minor-patch:
         patterns: ["*"]
