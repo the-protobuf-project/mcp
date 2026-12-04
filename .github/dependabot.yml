@@ -24,7 +24,7 @@ updates:
     # One PR per ecosystem and directory for minor and patch updates;
     # majors still arrive on their own so breaking bumps get a review.
     groups:
-      go-minor-patch:
+      gomod-minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
     # The BSR SDKs are generated from this repo's own releases.
@@ -44,7 +44,7 @@ updates:
       - "rust"
       - "examples"
     groups:
-      cargo-minor-patch:
+      cargo-minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
@@ -79,6 +79,6 @@ updates:
       # https://github.com/dtolnay/rust-toolchain/pull/192.
       - dependency-name: "dtolnay/rust-toolchain"
     groups:
-      github-actions-minor-patch:
+      github-actions-minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
