@@ -24,7 +24,7 @@ namespace counter {
 namespace v1 {
 
 static const char* CounterService_method_names[] = {
-  "/counter.v1.CounterService/Count",
+  "/counter.v1.CounterService/StreamCount",
 };
 
 std::unique_ptr< CounterService::Stub> CounterService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
@@ -34,42 +34,42 @@ std::unique_ptr< CounterService::Stub> CounterService::NewStub(const std::shared
 }
 
 CounterService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options)
-  : channel_(channel), rpcmethod_Count_(CounterService_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::SERVER_STREAMING, channel)
+  : channel_(channel), rpcmethod_StreamCount_(CounterService_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::SERVER_STREAMING, channel)
   {}
 
-::grpc::ClientReader< ::counter::v1::CountStreamChunk>* CounterService::Stub::CountRaw(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request) {
-  return ::grpc::internal::ClientReaderFactory< ::counter::v1::CountStreamChunk>::Create(channel_.get(), rpcmethod_Count_, context, request);
+::grpc::ClientReader< ::counter::v1::StreamCountResponse>* CounterService::Stub::StreamCountRaw(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request) {
+  return ::grpc::internal::ClientReaderFactory< ::counter::v1::StreamCountResponse>::Create(channel_.get(), rpcmethod_StreamCount_, context, request);
 }
 
-void CounterService::Stub::async::Count(::grpc::ClientContext* context, const ::counter::v1::CountRequest* request, ::grpc::ClientReadReactor< ::counter::v1::CountStreamChunk>* reactor) {
-  ::grpc::internal::ClientCallbackReaderFactory< ::counter::v1::CountStreamChunk>::Create(stub_->channel_.get(), stub_->rpcmethod_Count_, context, request, reactor);
+void CounterService::Stub::async::StreamCount(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest* request, ::grpc::ClientReadReactor< ::counter::v1::StreamCountResponse>* reactor) {
+  ::grpc::internal::ClientCallbackReaderFactory< ::counter::v1::StreamCountResponse>::Create(stub_->channel_.get(), stub_->rpcmethod_StreamCount_, context, request, reactor);
 }
 
-::grpc::ClientAsyncReader< ::counter::v1::CountStreamChunk>* CounterService::Stub::AsyncCountRaw(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request, ::grpc::CompletionQueue* cq, void* tag) {
-  return ::grpc::internal::ClientAsyncReaderFactory< ::counter::v1::CountStreamChunk>::Create(channel_.get(), cq, rpcmethod_Count_, context, request, true, tag);
+::grpc::ClientAsyncReader< ::counter::v1::StreamCountResponse>* CounterService::Stub::AsyncStreamCountRaw(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request, ::grpc::CompletionQueue* cq, void* tag) {
+  return ::grpc::internal::ClientAsyncReaderFactory< ::counter::v1::StreamCountResponse>::Create(channel_.get(), cq, rpcmethod_StreamCount_, context, request, true, tag);
 }
 
-::grpc::ClientAsyncReader< ::counter::v1::CountStreamChunk>* CounterService::Stub::PrepareAsyncCountRaw(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request, ::grpc::CompletionQueue* cq) {
-  return ::grpc::internal::ClientAsyncReaderFactory< ::counter::v1::CountStreamChunk>::Create(channel_.get(), cq, rpcmethod_Count_, context, request, false, nullptr);
+::grpc::ClientAsyncReader< ::counter::v1::StreamCountResponse>* CounterService::Stub::PrepareAsyncStreamCountRaw(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncReaderFactory< ::counter::v1::StreamCountResponse>::Create(channel_.get(), cq, rpcmethod_StreamCount_, context, request, false, nullptr);
 }
 
 CounterService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       CounterService_method_names[0],
       ::grpc::internal::RpcMethod::SERVER_STREAMING,
-      new ::grpc::internal::ServerStreamingHandler< CounterService::Service, ::counter::v1::CountRequest, ::counter::v1::CountStreamChunk>(
+      new ::grpc::internal::ServerStreamingHandler< CounterService::Service, ::counter::v1::StreamCountRequest, ::counter::v1::StreamCountResponse>(
           [](CounterService::Service* service,
              ::grpc::ServerContext* ctx,
-             const ::counter::v1::CountRequest* req,
-             ::grpc::ServerWriter<::counter::v1::CountStreamChunk>* writer) {
-               return service->Count(ctx, req, writer);
+             const ::counter::v1::StreamCountRequest* req,
+             ::grpc::ServerWriter<::counter::v1::StreamCountResponse>* writer) {
+               return service->StreamCount(ctx, req, writer);
              }, this)));
 }
 
 CounterService::Service::~Service() {
 }
 
-::grpc::Status CounterService::Service::Count(::grpc::ServerContext* context, const ::counter::v1::CountRequest* request, ::grpc::ServerWriter< ::counter::v1::CountStreamChunk>* writer) {
+::grpc::Status CounterService::Service::StreamCount(::grpc::ServerContext* context, const ::counter::v1::StreamCountRequest* request, ::grpc::ServerWriter< ::counter::v1::StreamCountResponse>* writer) {
   (void) context;
   (void) request;
   (void) writer;
