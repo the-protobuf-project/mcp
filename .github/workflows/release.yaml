@@ -40,8 +40,12 @@ jobs:
       - name: Setup Buf CLI
         uses: bufbuild/buf-setup-action@a47c93e0b1648d5651a065437926377d060baa99 # v1.50.0
 
+      # --label main as well: pushing only the version label left the module's
+      # default label on a June commit, so its Go SDK resolved the newest schema
+      # to a zero-timestamp pseudo-version that Go ranks below the stale one
+      # (store#87). A release is the module's latest schema; say so.
       - name: Push proto module to BSR
-        run: cd protobuf && buf push --label "$VERSION"
+        run: cd protobuf && buf push --label "$VERSION" --label main
         env:
           BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
 
