@@ -7,7 +7,7 @@
 package counterpbv1
 
 import (
-	_ "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/protobuf"
+	_ "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -122,9 +122,9 @@ var File_counter_v1_counter_proto protoreflect.FileDescriptor
 const file_counter_v1_counter_proto_rawDesc = "" +
 	"\n" +
 	"\x18counter/v1/counter.proto\x12\n" +
-	"counter.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1emcp/protobuf/annotations.proto\x1a\x18mcp/protobuf/field.proto\"\x82\x01\n" +
-	"\x12StreamCountRequest\x12l\n" +
-	"\x06target\x18\x01 \x01(\x05BT\xe0A\x02\xe2\xf3\x18M\n" +
+	"counter.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x18mcp/v1/annotations.proto\x1a\x12mcp/v1/field.proto\"\x83\x01\n" +
+	"\x12StreamCountRequest\x12m\n" +
+	"\x06target\x18\x01 \x01(\x05BU\xe2A\x01\x02\xe2\xf3\x18M\n" +
 	"DCount from 0 up to this number. Progress updates are sent each step.\x12\x015\x12\x0210R\x06target\"%\n" +
 	"\rCountResponse\x12\x14\n" +
 	"\x05count\x18\x01 \x01(\x05R\x05countB\x81\x01\n" +

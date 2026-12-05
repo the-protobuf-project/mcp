@@ -1,5 +1,5 @@
-buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go v1.36.12-20260622085421-d8286d36a0cc.2 h1:4/qANndUEwvnob4x2eFcsQHgVpo3iLznA426vs9smB0=
-buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go v1.36.12-20260622085421-d8286d36a0cc.2/go.mod h1:kZ9MgyFupt5piI1hdfklJMhjLg2hGfXi15CyD6NlyXI=
+buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go v1.36.12-20261205102345-e5654a3caf37.2 h1:nvu/Nh5XQZAYxmQFxYZWIAz5yO6j/gf4oRrIifNJMgU=
+buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go v1.36.12-20261205102345-e5654a3caf37.2/go.mod h1:kZ9MgyFupt5piI1hdfklJMhjLg2hGfXi15CyD6NlyXI=
 github.com/a2aproject/a2a-go/v2 v2.7.0 h1:rwIpzO5O9Mxu/Rm4S2SZfHYzNcvF3FK9aaaTxP35kAo=
 github.com/a2aproject/a2a-go/v2 v2.7.0/go.mod h1:rvFIb0sBJl2qmJRYU2fQxI6hhIQksmGGMEhT/uRwWww=
 github.com/golang-jwt/jwt/v5 v5.3.1 h1:kYf81DTWFe7t+1VvL7eS+jKFVWaUnK9cB1qbwn63YCY=

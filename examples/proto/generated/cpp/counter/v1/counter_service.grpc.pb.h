@@ -39,45 +39,51 @@ class CounterService final {
    public:
     virtual ~StubInterface() {}
     // Counts from 0 up to the requested number, streaming progress updates.
-    std::unique_ptr< ::grpc::ClientReaderInterface< ::counter::v1::CountStreamChunk>> Count(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request) {
-      return std::unique_ptr< ::grpc::ClientReaderInterface< ::counter::v1::CountStreamChunk>>(CountRaw(context, request));
+    //
+    // Named with a verb and a noun per AIP-136: bare `Count` reads as a verb
+    // alone, which leaves the resource being acted on implicit.
+    std::unique_ptr< ::grpc::ClientReaderInterface< ::counter::v1::StreamCountResponse>> StreamCount(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request) {
+      return std::unique_ptr< ::grpc::ClientReaderInterface< ::counter::v1::StreamCountResponse>>(StreamCountRaw(context, request));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::counter::v1::CountStreamChunk>> AsyncCount(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request, ::grpc::CompletionQueue* cq, void* tag) {
-      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::counter::v1::CountStreamChunk>>(AsyncCountRaw(context, request, cq, tag));
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::counter::v1::StreamCountResponse>> AsyncStreamCount(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::counter::v1::StreamCountResponse>>(AsyncStreamCountRaw(context, request, cq, tag));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::counter::v1::CountStreamChunk>> PrepareAsyncCount(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request, ::grpc::CompletionQueue* cq) {
-      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::counter::v1::CountStreamChunk>>(PrepareAsyncCountRaw(context, request, cq));
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::counter::v1::StreamCountResponse>> PrepareAsyncStreamCount(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::counter::v1::StreamCountResponse>>(PrepareAsyncStreamCountRaw(context, request, cq));
     }
     class async_interface {
      public:
       virtual ~async_interface() {}
       // Counts from 0 up to the requested number, streaming progress updates.
-      virtual void Count(::grpc::ClientContext* context, const ::counter::v1::CountRequest* request, ::grpc::ClientReadReactor< ::counter::v1::CountStreamChunk>* reactor) = 0;
+      //
+      // Named with a verb and a noun per AIP-136: bare `Count` reads as a verb
+      // alone, which leaves the resource being acted on implicit.
+      virtual void StreamCount(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest* request, ::grpc::ClientReadReactor< ::counter::v1::StreamCountResponse>* reactor) = 0;
     };
     typedef class async_interface experimental_async_interface;
     virtual class async_interface* async() { return nullptr; }
     class async_interface* experimental_async() { return async(); }
    private:
-    virtual ::grpc::ClientReaderInterface< ::counter::v1::CountStreamChunk>* CountRaw(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request) = 0;
-    virtual ::grpc::ClientAsyncReaderInterface< ::counter::v1::CountStreamChunk>* AsyncCountRaw(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
-    virtual ::grpc::ClientAsyncReaderInterface< ::counter::v1::CountStreamChunk>* PrepareAsyncCountRaw(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientReaderInterface< ::counter::v1::StreamCountResponse>* StreamCountRaw(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::counter::v1::StreamCountResponse>* AsyncStreamCountRaw(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::counter::v1::StreamCountResponse>* PrepareAsyncStreamCountRaw(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request, ::grpc::CompletionQueue* cq) = 0;
   };
   class Stub final : public StubInterface {
    public:
     Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
-    std::unique_ptr< ::grpc::ClientReader< ::counter::v1::CountStreamChunk>> Count(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request) {
-      return std::unique_ptr< ::grpc::ClientReader< ::counter::v1::CountStreamChunk>>(CountRaw(context, request));
+    std::unique_ptr< ::grpc::ClientReader< ::counter::v1::StreamCountResponse>> StreamCount(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request) {
+      return std::unique_ptr< ::grpc::ClientReader< ::counter::v1::StreamCountResponse>>(StreamCountRaw(context, request));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReader< ::counter::v1::CountStreamChunk>> AsyncCount(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request, ::grpc::CompletionQueue* cq, void* tag) {
-      return std::unique_ptr< ::grpc::ClientAsyncReader< ::counter::v1::CountStreamChunk>>(AsyncCountRaw(context, request, cq, tag));
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::counter::v1::StreamCountResponse>> AsyncStreamCount(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::counter::v1::StreamCountResponse>>(AsyncStreamCountRaw(context, request, cq, tag));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReader< ::counter::v1::CountStreamChunk>> PrepareAsyncCount(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request, ::grpc::CompletionQueue* cq) {
-      return std::unique_ptr< ::grpc::ClientAsyncReader< ::counter::v1::CountStreamChunk>>(PrepareAsyncCountRaw(context, request, cq));
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::counter::v1::StreamCountResponse>> PrepareAsyncStreamCount(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::counter::v1::StreamCountResponse>>(PrepareAsyncStreamCountRaw(context, request, cq));
     }
     class async final :
       public StubInterface::async_interface {
      public:
-      void Count(::grpc::ClientContext* context, const ::counter::v1::CountRequest* request, ::grpc::ClientReadReactor< ::counter::v1::CountStreamChunk>* reactor) override;
+      void StreamCount(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest* request, ::grpc::ClientReadReactor< ::counter::v1::StreamCountResponse>* reactor) override;
      private:
       friend class Stub;
       explicit async(Stub* stub): stub_(stub) { }
@@ -89,10 +95,10 @@ class CounterService final {
    private:
     std::shared_ptr< ::grpc::ChannelInterface> channel_;
     class async async_stub_{this};
-    ::grpc::ClientReader< ::counter::v1::CountStreamChunk>* CountRaw(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request) override;
-    ::grpc::ClientAsyncReader< ::counter::v1::CountStreamChunk>* AsyncCountRaw(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request, ::grpc::CompletionQueue* cq, void* tag) override;
-    ::grpc::ClientAsyncReader< ::counter::v1::CountStreamChunk>* PrepareAsyncCountRaw(::grpc::ClientContext* context, const ::counter::v1::CountRequest& request, ::grpc::CompletionQueue* cq) override;
-    const ::grpc::internal::RpcMethod rpcmethod_Count_;
+    ::grpc::ClientReader< ::counter::v1::StreamCountResponse>* StreamCountRaw(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request) override;
+    ::grpc::ClientAsyncReader< ::counter::v1::StreamCountResponse>* AsyncStreamCountRaw(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request, ::grpc::CompletionQueue* cq, void* tag) override;
+    ::grpc::ClientAsyncReader< ::counter::v1::StreamCountResponse>* PrepareAsyncStreamCountRaw(::grpc::ClientContext* context, const ::counter::v1::StreamCountRequest& request, ::grpc::CompletionQueue* cq) override;
+    const ::grpc::internal::RpcMethod rpcmethod_StreamCount_;
   };
   static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
 
@@ -101,142 +107,145 @@ class CounterService final {
     Service();
     virtual ~Service();
     // Counts from 0 up to the requested number, streaming progress updates.
-    virtual ::grpc::Status Count(::grpc::ServerContext* context, const ::counter::v1::CountRequest* request, ::grpc::ServerWriter< ::counter::v1::CountStreamChunk>* writer);
+    //
+    // Named with a verb and a noun per AIP-136: bare `Count` reads as a verb
+    // alone, which leaves the resource being acted on implicit.
+    virtual ::grpc::Status StreamCount(::grpc::ServerContext* context, const ::counter::v1::StreamCountRequest* request, ::grpc::ServerWriter< ::counter::v1::StreamCountResponse>* writer);
   };
   template <class BaseClass>
-  class WithAsyncMethod_Count : public BaseClass {
+  class WithAsyncMethod_StreamCount : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithAsyncMethod_Count() {
+    WithAsyncMethod_StreamCount() {
       ::grpc::Service::MarkMethodAsync(0);
     }
-    ~WithAsyncMethod_Count() override {
+    ~WithAsyncMethod_StreamCount() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status Count(::grpc::ServerContext* /*context*/, const ::counter::v1::CountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::CountStreamChunk>* /*writer*/) override {
+    ::grpc::Status StreamCount(::grpc::ServerContext* /*context*/, const ::counter::v1::StreamCountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::StreamCountResponse>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    void RequestCount(::grpc::ServerContext* context, ::counter::v1::CountRequest* request, ::grpc::ServerAsyncWriter< ::counter::v1::CountStreamChunk>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+    void RequestStreamCount(::grpc::ServerContext* context, ::counter::v1::StreamCountRequest* request, ::grpc::ServerAsyncWriter< ::counter::v1::StreamCountResponse>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncServerStreaming(0, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
-  typedef WithAsyncMethod_Count<Service > AsyncService;
+  typedef WithAsyncMethod_StreamCount<Service > AsyncService;
   template <class BaseClass>
-  class WithCallbackMethod_Count : public BaseClass {
+  class WithCallbackMethod_StreamCount : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithCallbackMethod_Count() {
+    WithCallbackMethod_StreamCount() {
       ::grpc::Service::MarkMethodCallback(0,
-          new ::grpc::internal::CallbackServerStreamingHandler< ::counter::v1::CountRequest, ::counter::v1::CountStreamChunk>(
+          new ::grpc::internal::CallbackServerStreamingHandler< ::counter::v1::StreamCountRequest, ::counter::v1::StreamCountResponse>(
             [this](
-                   ::grpc::CallbackServerContext* context, const ::counter::v1::CountRequest* request) { return this->Count(context, request); }));
+                   ::grpc::CallbackServerContext* context, const ::counter::v1::StreamCountRequest* request) { return this->StreamCount(context, request); }));
     }
-    ~WithCallbackMethod_Count() override {
+    ~WithCallbackMethod_StreamCount() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status Count(::grpc::ServerContext* /*context*/, const ::counter::v1::CountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::CountStreamChunk>* /*writer*/) override {
+    ::grpc::Status StreamCount(::grpc::ServerContext* /*context*/, const ::counter::v1::StreamCountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::StreamCountResponse>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    virtual ::grpc::ServerWriteReactor< ::counter::v1::CountStreamChunk>* Count(
-      ::grpc::CallbackServerContext* /*context*/, const ::counter::v1::CountRequest* /*request*/)  { return nullptr; }
+    virtual ::grpc::ServerWriteReactor< ::counter::v1::StreamCountResponse>* StreamCount(
+      ::grpc::CallbackServerContext* /*context*/, const ::counter::v1::StreamCountRequest* /*request*/)  { return nullptr; }
   };
-  typedef WithCallbackMethod_Count<Service > CallbackService;
+  typedef WithCallbackMethod_StreamCount<Service > CallbackService;
   typedef CallbackService ExperimentalCallbackService;
   template <class BaseClass>
-  class WithGenericMethod_Count : public BaseClass {
+  class WithGenericMethod_StreamCount : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithGenericMethod_Count() {
+    WithGenericMethod_StreamCount() {
       ::grpc::Service::MarkMethodGeneric(0);
     }
-    ~WithGenericMethod_Count() override {
+    ~WithGenericMethod_StreamCount() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status Count(::grpc::ServerContext* /*context*/, const ::counter::v1::CountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::CountStreamChunk>* /*writer*/) override {
+    ::grpc::Status StreamCount(::grpc::ServerContext* /*context*/, const ::counter::v1::StreamCountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::StreamCountResponse>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
   };
   template <class BaseClass>
-  class WithRawMethod_Count : public BaseClass {
+  class WithRawMethod_StreamCount : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithRawMethod_Count() {
+    WithRawMethod_StreamCount() {
       ::grpc::Service::MarkMethodRaw(0);
     }
-    ~WithRawMethod_Count() override {
+    ~WithRawMethod_StreamCount() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status Count(::grpc::ServerContext* /*context*/, const ::counter::v1::CountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::CountStreamChunk>* /*writer*/) override {
+    ::grpc::Status StreamCount(::grpc::ServerContext* /*context*/, const ::counter::v1::StreamCountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::StreamCountResponse>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    void RequestCount(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+    void RequestStreamCount(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncServerStreaming(0, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
-  class WithRawCallbackMethod_Count : public BaseClass {
+  class WithRawCallbackMethod_StreamCount : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithRawCallbackMethod_Count() {
+    WithRawCallbackMethod_StreamCount() {
       ::grpc::Service::MarkMethodRawCallback(0,
           new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
-                   ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->Count(context, request); }));
+                   ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->StreamCount(context, request); }));
     }
-    ~WithRawCallbackMethod_Count() override {
+    ~WithRawCallbackMethod_StreamCount() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status Count(::grpc::ServerContext* /*context*/, const ::counter::v1::CountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::CountStreamChunk>* /*writer*/) override {
+    ::grpc::Status StreamCount(::grpc::ServerContext* /*context*/, const ::counter::v1::StreamCountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::StreamCountResponse>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    virtual ::grpc::ServerWriteReactor< ::grpc::ByteBuffer>* Count(
+    virtual ::grpc::ServerWriteReactor< ::grpc::ByteBuffer>* StreamCount(
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/)  { return nullptr; }
   };
   typedef Service StreamedUnaryService;
   template <class BaseClass>
-  class WithSplitStreamingMethod_Count : public BaseClass {
+  class WithSplitStreamingMethod_StreamCount : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithSplitStreamingMethod_Count() {
+    WithSplitStreamingMethod_StreamCount() {
       ::grpc::Service::MarkMethodStreamed(0,
         new ::grpc::internal::SplitServerStreamingHandler<
-          ::counter::v1::CountRequest, ::counter::v1::CountStreamChunk>(
+          ::counter::v1::StreamCountRequest, ::counter::v1::StreamCountResponse>(
             [this](::grpc::ServerContext* context,
                    ::grpc::ServerSplitStreamer<
-                     ::counter::v1::CountRequest, ::counter::v1::CountStreamChunk>* streamer) {
-                       return this->StreamedCount(context,
+                     ::counter::v1::StreamCountRequest, ::counter::v1::StreamCountResponse>* streamer) {
+                       return this->StreamedStreamCount(context,
                          streamer);
                   }));
     }
-    ~WithSplitStreamingMethod_Count() override {
+    ~WithSplitStreamingMethod_StreamCount() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable regular version of this method
-    ::grpc::Status Count(::grpc::ServerContext* /*context*/, const ::counter::v1::CountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::CountStreamChunk>* /*writer*/) override {
+    ::grpc::Status StreamCount(::grpc::ServerContext* /*context*/, const ::counter::v1::StreamCountRequest* /*request*/, ::grpc::ServerWriter< ::counter::v1::StreamCountResponse>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     // replace default version of method with split streamed
-    virtual ::grpc::Status StreamedCount(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::counter::v1::CountRequest,::counter::v1::CountStreamChunk>* server_split_streamer) = 0;
+    virtual ::grpc::Status StreamedStreamCount(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::counter::v1::StreamCountRequest,::counter::v1::StreamCountResponse>* server_split_streamer) = 0;
   };
-  typedef WithSplitStreamingMethod_Count<Service > SplitStreamedService;
-  typedef WithSplitStreamingMethod_Count<Service > StreamedService;
+  typedef WithSplitStreamingMethod_StreamCount<Service > SplitStreamedService;
+  typedef WithSplitStreamingMethod_StreamCount<Service > StreamedService;
 };
 
 }  // namespace v1

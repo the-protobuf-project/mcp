@@ -4,8 +4,8 @@ package counter.v1;
 
 import "counter/v1/counter.proto";
 import "google/api/annotations.proto";
-import "mcp/protobuf/annotations.proto";
-import "mcp/protobuf/progress.proto";
+import "mcp/v1/annotations.proto";
+import "mcp/v1/progress.proto";
 
 option go_package = "github.com/the-protobuf-project/mcp/examples/proto/generated/go/counter/counterpbv1;counterpbv1";
 option java_multiple_files = true;
@@ -14,9 +14,9 @@ option java_package = "com.counter.v1";
 
 // Counter service demonstrates MCP progress via server streaming.
 service CounterService {
-  option (mcp.service) = {
+  option (mcp.v1.service) = {
     app: {
-      name: "Counter App"
+      display_name: "Counter App"
       version: "1.0.0"
       description: "A simple counter that streams progress as it counts"
     }
@@ -31,7 +31,7 @@ service CounterService {
       post: "/v1/counter:streamCount"
       body: "*"
     };
-    option (mcp.tool) = {
+    option (mcp.v1.tool) = {
       description: "Counts from 0 up to the given number. Sends progress updates as it counts. Use with progressToken in _meta for progress notifications."
       progress: true
     };
@@ -46,11 +46,11 @@ message StreamCountResponse {
     // notification.
     //
     // (-- api-linter: core::0215::foreign-type-reference=disabled
-    //     aip.dev/not-precedent: Carrying mcp.MCPProgress across the package
+    //     aip.dev/not-precedent: Carrying mcp.v1.McpProgress across the package
     //     boundary is the point of this example — the MCP runtime matches on
     //     this exact type to turn a stream message into a progress
     //     notification, so a counter.v1-local copy would not be recognised. --)
-    mcp.MCPProgress progress = 1;
+    mcp.v1.McpProgress progress = 1;
 
     // The final count, sent once as the last message on the stream.
     CountResponse result = 2;

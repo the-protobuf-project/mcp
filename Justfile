@@ -55,12 +55,13 @@ fmt:
 buf-lint:
     cd protobuf && buf lint
 
-# Regenerate the Go types the plugin reads MCP options through. Run this after
-# editing anything under protobuf/mcp/v1, or the plugin keeps compiling against
-# the previous shape of the schema.
+# Regenerate protobuf/mcppb, which forwards to the Buf SDK pinned in go.mod
+# (store#87: the SDK owns the only registration of mcp.v1). After editing
+# protobuf/mcp/v1: buf push (a branch label is enough), then
+# go get buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go@<commit>,
+# then run this.
 proto-gen-go:
-    cd protobuf && buf generate
-    gofmt -w protobuf/mcppb
+    go generate ./protobuf/mcppb
 
 # Run all Go tests
 test:
@@ -114,7 +115,7 @@ generate-cpp:
         --cpp_out=examples/proto/generated/cpp \
         --grpc_out=examples/proto/generated/cpp \
         --plugin=protoc-gen-grpc=`which grpc_cpp_plugin` \
-        /tmp/proto_export/mcp/protobuf/*.proto /tmp/proto_export/google/api/*.proto /tmp/proto_export/todo/v1/*.proto /tmp/proto_export/counter/v1/*.proto
+        /tmp/proto_export/mcp/v1/*.proto /tmp/proto_export/google/api/*.proto /tmp/proto_export/todo/v1/*.proto /tmp/proto_export/counter/v1/*.proto
 
 # Build C++ example with Bazel
 build-cpp-bazel:

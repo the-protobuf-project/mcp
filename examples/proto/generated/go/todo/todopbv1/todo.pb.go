@@ -7,7 +7,7 @@
 package todopbv1
 
 import (
-	_ "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/protobuf"
+	_ "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -580,55 +580,55 @@ var File_todo_v1_todo_proto protoreflect.FileDescriptor
 
 const file_todo_v1_todo_proto_rawDesc = "" +
 	"\n" +
-	"\x12todo/v1/todo.proto\x12\atodo.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1emcp/protobuf/annotations.proto\"\xe4\x01\n" +
-	"\x04User\x12m\n" +
-	"\x04name\x18\x01 \x01(\tBY\xe0A\b\xe2\xf3\x18R\n" +
-	"PThe resource name of the user. You can parse the user id from the resource name.R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x01R\vdisplayName:E\xeaAB\n" +
-	"%the-protobuf-project.app.todo.v1/User\x12\fusers/{user}*\x05users2\x04user\"\xc5\x04\n" +
-	"\x04Todo\x12c\n" +
-	"\x04name\x18\x01 \x01(\tBO\xe0A\b\xe2\xf3\x18H\n" +
-	"FResource name (e.g. users/alice/todos/abc123). Required when updating.R\x04name\x128\n" +
-	"\x05title\x18\x02 \x01(\tB\"\xe0A\x01\xe2\xf3\x18\x1b\n" +
-	"\x19Short title for the todo.R\x05title\x12P\n" +
-	"\vdescription\x18\x03 \x01(\tB.\xe0A\x01\xe2\xf3\x18'\n" +
-	"%Optional longer description or notes.R\vdescription\x12@\n" +
-	"\tcompleted\x18\x04 \x01(\bB\"\xe0A\x01\xe2\xf3\x18\x1b\n" +
-	"\x19Whether the todo is done.R\tcompleted\x122\n" +
-	"\bpriority\x18\x05 \x01(\x0e2\x11.todo.v1.PriorityB\x03\xe0A\x01R\bpriority\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\x12todo/v1/todo.proto\x12\atodo.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18mcp/v1/annotations.proto\"\xe6\x01\n" +
+	"\x04User\x12n\n" +
+	"\x04name\x18\x01 \x01(\tBZ\xe2A\x01\b\xe2\xf3\x18R\n" +
+	"PThe resource name of the user. You can parse the user id from the resource name.R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName:E\xeaAB\n" +
+	"%the-protobuf-project.app.todo.v1/User\x12\fusers/{user}*\x05users2\x04user\"\xcc\x04\n" +
+	"\x04Todo\x12d\n" +
+	"\x04name\x18\x01 \x01(\tBP\xe2A\x01\b\xe2\xf3\x18H\n" +
+	"FResource name (e.g. users/alice/todos/abc123). Required when updating.R\x04name\x129\n" +
+	"\x05title\x18\x02 \x01(\tB#\xe2A\x01\x01\xe2\xf3\x18\x1b\n" +
+	"\x19Short title for the todo.R\x05title\x12Q\n" +
+	"\vdescription\x18\x03 \x01(\tB/\xe2A\x01\x01\xe2\xf3\x18'\n" +
+	"%Optional longer description or notes.R\vdescription\x12A\n" +
+	"\tcompleted\x18\x04 \x01(\bB#\xe2A\x01\x01\xe2\xf3\x18\x1b\n" +
+	"\x19Whether the todo is done.R\tcompleted\x123\n" +
+	"\bpriority\x18\x05 \x01(\x0e2\x11.todo.v1.PriorityB\x04\xe2A\x01\x01R\bpriority\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime:R\xeaAO\n" +
-	"%the-protobuf-project.app.todo.v1/Todo\x12\x19users/{user}/todos/{todo}*\x05todos2\x04todo\"\xe8\x02\n" +
-	"\x11CreateTodoRequest\x12\x9e\x01\n" +
-	"\x06parent\x18\x01 \x01(\tB\x85\x01\xe0A\x02\xfaA'\x12%the-protobuf-project.app.todo.v1/Todo\xe2\xf3\x18T\n" +
-	"RParent resource name (e.g. users/alice). The todo will be created under this user.R\x06parent\x12&\n" +
-	"\x04todo\x18\x02 \x01(\v2\r.todo.v1.TodoB\x03\xe0A\x02R\x04todo\x12\x89\x01\n" +
-	"\atodo_id\x18\x03 \x01(\tBp\xe0A\x02\xe2\xf3\x18i\n" +
-	"UUnique ID for the todo (e.g. abc123). Becomes the final segment of the resource name.\x12\x06abc123\x12\btodo-001R\x06todoId\"\xb4\x01\n" +
-	"\x0eGetTodoRequest\x12\xa1\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\x8c\x01\xe0A\x02\xfaA'\n" +
-	"%the-protobuf-project.app.todo.v1/Todo\xe2\xf3\x18[\n" +
-	":Resource name of the todo (e.g. users/alice/todos/abc123).\x12\x18users/alice/todos/abc123\"\x03uriR\x04name\"\xcb\x02\n" +
-	"\x10ListTodosRequest\x12\x8e\x01\n" +
-	"\x06parent\x18\x01 \x01(\tBv\xe0A\x02\xfaA'\x12%the-protobuf-project.app.todo.v1/Todo\xe2\xf3\x18E\n" +
-	"CParent resource name (e.g. users/alice). Lists todos for this user.R\x06parent\x12Q\n" +
-	"\tpage_size\x18\x02 \x01(\x05B4\xe0A\x01\xe2\xf3\x18-\n" +
-	"+Max number of todos to return (default 50).R\bpageSize\x12S\n" +
+	"%the-protobuf-project.app.todo.v1/Todo\x12\x19users/{user}/todos/{todo}*\x05todos2\x04todo\"\xeb\x02\n" +
+	"\x11CreateTodoRequest\x12\x9f\x01\n" +
+	"\x06parent\x18\x01 \x01(\tB\x86\x01\xe2A\x01\x02\xfaA'\x12%the-protobuf-project.app.todo.v1/Todo\xe2\xf3\x18T\n" +
+	"RParent resource name (e.g. users/alice). The todo will be created under this user.R\x06parent\x12'\n" +
+	"\x04todo\x18\x02 \x01(\v2\r.todo.v1.TodoB\x04\xe2A\x01\x02R\x04todo\x12\x8a\x01\n" +
+	"\atodo_id\x18\x03 \x01(\tBq\xe2A\x01\x02\xe2\xf3\x18i\n" +
+	"UUnique ID for the todo (e.g. abc123). Becomes the final segment of the resource name.\x12\x06abc123\x12\btodo-001R\x06todoId\"\xb2\x01\n" +
+	"\x0eGetTodoRequest\x12\x9f\x01\n" +
+	"\x04name\x18\x01 \x01(\tB\x8a\x01\xe2A\x01\x02\xfaA'\n" +
+	"%the-protobuf-project.app.todo.v1/Todo\xe2\xf3\x18X\n" +
+	":Resource name of the todo (e.g. users/alice/todos/abc123).\x12\x18users/alice/todos/abc123 \x04R\x04name\"\xce\x02\n" +
+	"\x10ListTodosRequest\x12\x8f\x01\n" +
+	"\x06parent\x18\x01 \x01(\tBw\xe2A\x01\x02\xfaA'\x12%the-protobuf-project.app.todo.v1/Todo\xe2\xf3\x18E\n" +
+	"CParent resource name (e.g. users/alice). Lists todos for this user.R\x06parent\x12R\n" +
+	"\tpage_size\x18\x02 \x01(\x05B5\xe2A\x01\x01\xe2\xf3\x18-\n" +
+	"+Max number of todos to return (default 50).R\bpageSize\x12T\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB4\xe0A\x01\xe2\xf3\x18-\n" +
+	"page_token\x18\x03 \x01(\tB5\xe2A\x01\x01\xe2\xf3\x18-\n" +
 	"+Token from previous response for next page.R\tpageToken\"`\n" +
 	"\x11ListTodosResponse\x12#\n" +
 	"\x05todos\x18\x01 \x03(\v2\r.todo.v1.TodoR\x05todos\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe5\x01\n" +
-	"\x11UpdateTodoRequest\x12&\n" +
-	"\x04todo\x18\x01 \x01(\v2\r.todo.v1.TodoB\x03\xe0A\x02R\x04todo\x12\xa7\x01\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskBj\xe0A\x01\xe2\xf3\x18c\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe7\x01\n" +
+	"\x11UpdateTodoRequest\x12'\n" +
+	"\x04todo\x18\x01 \x01(\v2\r.todo.v1.TodoB\x04\xe2A\x01\x02R\x04todo\x12\xa8\x01\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskBk\xe2A\x01\x01\xe2\xf3\x18c\n" +
 	"aComma-separated field names to update (e.g. title,completed). Omit to update all provided fields.R\n" +
-	"updateMask\"\xa1\x01\n" +
-	"\x11DeleteTodoRequest\x12\x8b\x01\n" +
-	"\x04name\x18\x01 \x01(\tBw\xe0A\x02\xfaA'\n" +
+	"updateMask\"\xa2\x01\n" +
+	"\x11DeleteTodoRequest\x12\x8c\x01\n" +
+	"\x04name\x18\x01 \x01(\tBx\xe2A\x01\x02\xfaA'\n" +
 	"%the-protobuf-project.app.todo.v1/Todo\xe2\xf3\x18F\n" +
 	"DResource name of the todo to delete (e.g. users/alice/todos/abc123).R\x04name*\xea\x02\n" +
 	"\bPriority\x12B\n" +

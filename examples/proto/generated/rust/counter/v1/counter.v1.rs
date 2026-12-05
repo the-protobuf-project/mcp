@@ -32,12 +32,12 @@ pub mod stream_count_response {
         /// notification.
         ///
         /// (-- api-linter: core::0215::foreign-type-reference=disabled
-        ///      aip.dev/not-precedent: Carrying mcp.MCPProgress across the package
+        ///      aip.dev/not-precedent: Carrying mcp.v1.McpProgress across the package
         ///      boundary is the point of this example — the MCP runtime matches on
         ///      this exact type to turn a stream message into a progress
         ///      notification, so a counter.v1-local copy would not be recognised. --)
         #[prost(message, tag="1")]
-        Progress(super::super::super::mcp::McpProgress),
+        Progress(super::super::super::mcp::v1::McpProgress),
         /// The final count, sent once as the last message on the stream.
         #[prost(message, tag="2")]
         Result(super::CountResponse),

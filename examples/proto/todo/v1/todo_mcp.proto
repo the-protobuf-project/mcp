@@ -6,7 +6,7 @@ import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
 import "google/protobuf/empty.proto";
-import "mcp/protobuf/annotations.proto";
+import "mcp/v1/annotations.proto";
 import "todo/v1/todo.proto";
 
 option go_package = "github.com/the-protobuf-project/mcp/examples/proto/generated/go/todo/todopbv1;todopbv1";

@@ -7,7 +7,7 @@
 package counterpbv1
 
 import (
-	protobuf "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/protobuf"
+	v1 "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -74,7 +74,7 @@ func (x *StreamCountResponse) GetPayload() isStreamCountResponse_Payload {
 	return nil
 }
 
-func (x *StreamCountResponse) GetProgress() *protobuf.MCPProgress {
+func (x *StreamCountResponse) GetProgress() *v1.McpProgress {
 	if x != nil {
 		if x, ok := x.Payload.(*StreamCountResponse_Progress); ok {
 			return x.Progress
@@ -102,11 +102,11 @@ type StreamCountResponse_Progress struct {
 	//
 	// (-- api-linter: core::0215::foreign-type-reference=disabled
 	//
-	//	aip.dev/not-precedent: Carrying mcp.MCPProgress across the package
+	//	aip.dev/not-precedent: Carrying mcp.v1.McpProgress across the package
 	//	boundary is the point of this example — the MCP runtime matches on
 	//	this exact type to turn a stream message into a progress
 	//	notification, so a counter.v1-local copy would not be recognised. --)
-	Progress *protobuf.MCPProgress `protobuf:"bytes,1,opt,name=progress,proto3,oneof"`
+	Progress *v1.McpProgress `protobuf:"bytes,1,opt,name=progress,proto3,oneof"`
 }
 
 type StreamCountResponse_Result struct {
@@ -123,9 +123,9 @@ var File_counter_v1_counter_service_proto protoreflect.FileDescriptor
 const file_counter_v1_counter_service_proto_rawDesc = "" +
 	"\n" +
 	" counter/v1/counter_service.proto\x12\n" +
-	"counter.v1\x1a\x18counter/v1/counter.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1emcp/protobuf/annotations.proto\x1a\x1bmcp/protobuf/progress.proto\"\x85\x01\n" +
-	"\x13StreamCountResponse\x12.\n" +
-	"\bprogress\x18\x01 \x01(\v2\x10.mcp.MCPProgressH\x00R\bprogress\x123\n" +
+	"counter.v1\x1a\x18counter/v1/counter.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x18mcp/v1/annotations.proto\x1a\x15mcp/v1/progress.proto\"\x88\x01\n" +
+	"\x13StreamCountResponse\x121\n" +
+	"\bprogress\x18\x01 \x01(\v2\x13.mcp.v1.McpProgressH\x00R\bprogress\x123\n" +
 	"\x06result\x18\x02 \x01(\v2\x19.counter.v1.CountResponseH\x00R\x06resultB\t\n" +
 	"\apayload2\xe9\x02\n" +
 	"\x0eCounterService\x12\x85\x02\n" +
@@ -148,13 +148,13 @@ func file_counter_v1_counter_service_proto_rawDescGZIP() []byte {
 
 var file_counter_v1_counter_service_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
 var file_counter_v1_counter_service_proto_goTypes = []any{
-	(*StreamCountResponse)(nil),  // 0: counter.v1.StreamCountResponse
-	(*protobuf.MCPProgress)(nil), // 1: mcp.MCPProgress
-	(*CountResponse)(nil),        // 2: counter.v1.CountResponse
-	(*StreamCountRequest)(nil),   // 3: counter.v1.StreamCountRequest
+	(*StreamCountResponse)(nil), // 0: counter.v1.StreamCountResponse
+	(*v1.McpProgress)(nil),      // 1: mcp.v1.McpProgress
+	(*CountResponse)(nil),       // 2: counter.v1.CountResponse
+	(*StreamCountRequest)(nil),  // 3: counter.v1.StreamCountRequest
 }
 var file_counter_v1_counter_service_proto_depIdxs = []int32{
-	1, // 0: counter.v1.StreamCountResponse.progress:type_name -> mcp.MCPProgress
+	1, // 0: counter.v1.StreamCountResponse.progress:type_name -> mcp.v1.McpProgress
 	2, // 1: counter.v1.StreamCountResponse.result:type_name -> counter.v1.CountResponse
 	3, // 2: counter.v1.CounterService.StreamCount:input_type -> counter.v1.StreamCountRequest
 	0, // 3: counter.v1.CounterService.StreamCount:output_type -> counter.v1.StreamCountResponse

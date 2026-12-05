@@ -3,8 +3,8 @@ syntax = "proto3";
 package counter.v1;
 
 import "google/api/field_behavior.proto";
-import "mcp/protobuf/annotations.proto";
-import "mcp/protobuf/field.proto";
+import "mcp/v1/annotations.proto";
+import "mcp/v1/field.proto";
 
 option go_package = "github.com/the-protobuf-project/mcp/examples/proto/generated/go/counter/counterpbv1;counterpbv1";
 option java_multiple_files = true;
@@ -18,7 +18,7 @@ message StreamCountRequest {
   // resources, not for the value a field carries.
   int32 target = 1 [
     (google.api.field_behavior) = REQUIRED,
-    (mcp.field) = {
+    (mcp.v1.field) = {
       description: "Count from 0 up to this number. Progress updates are sent each step."
       examples: "5"
       examples: "10"
