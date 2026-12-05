@@ -1,11 +1,13 @@
 pub mod proto;
 
-// CounterService's stream chunk holds an mcp.MCPProgress. prost renders that as
-// `super::super::super::mcp::McpProgress` — the crate root — so the generated
-// mcp types are mounted here rather than under `proto`.
+// CounterService's stream chunk holds an mcp.v1.McpProgress. prost renders that
+// as `super::super::super::mcp::v1::McpProgress` — the crate root — so the
+// generated mcp types are mounted here rather than under `proto`.
 #[allow(clippy::all, non_camel_case_types)]
 pub mod mcp {
-    include!("../../proto/generated/rust/mcp/mcp.rs");
+    pub mod v1 {
+        include!("../../proto/generated/rust/mcp/v1/mcp.v1.rs");
+    }
 }
 
 #[path = "../../proto/generated/rust/todo/v1/todo_service.mcp.rs"]

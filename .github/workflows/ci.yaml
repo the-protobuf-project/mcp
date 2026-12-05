@@ -10,6 +10,29 @@ permissions:
   contents: read
 
 jobs:
+  stubs:
+    name: Forwarding stubs (mcppb)
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: bufbuild/buf-setup-action@a47c93e0b1648d5651a065437926377d060baa99 # v1.50.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      # mcppb forwards to the Buf SDK, which owns the only registration of
+      # mcp.v1 (store#87). Two things can go stale: the forwarding file, and the
+      # SDK version pinned in go.mod, which must have been generated from the
+      # protos in protobuf/.
+      - name: Forwarding stubs up to date
+        run: |
+          go generate ./protobuf/mcppb
+          git diff --exit-code -- protobuf/mcppb \
+            || (echo "::error::protobuf/mcppb is stale — run 'just proto-gen-go' and commit" && exit 1)
+          buf build protobuf --exclude-source-info -o "$RUNNER_TEMP/image.binpb"
+          STUBS_IMAGE="$RUNNER_TEMP/image.binpb" go test -count=1 ./protobuf/mcppb
+
   lint:
     name: Lint (Go)
     runs-on: blacksmith-4vcpu-ubuntu-2404

@@ -7,7 +7,7 @@
 package todopbv1
 
 import (
-	_ "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/protobuf"
+	_ "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -377,17 +377,17 @@ var File_todo_v1_todo_mcp_proto protoreflect.FileDescriptor
 
 const file_todo_v1_todo_mcp_proto_rawDesc = "" +
 	"\n" +
-	"\x16todo/v1/todo_mcp.proto\x12\atodo.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1emcp/protobuf/annotations.proto\x1a\x12todo/v1/todo.proto\"O\n" +
-	"\x16CreateTodoConfirmation\x125\n" +
-	"\aconfirm\x18\x01 \x01(\x0e2\x16.todo.v1.ConfirmActionB\x03\xe0A\x02R\aconfirm\"O\n" +
-	"\x16UpdateTodoConfirmation\x125\n" +
-	"\aconfirm\x18\x01 \x01(\x0e2\x16.todo.v1.ConfirmActionB\x03\xe0A\x02R\aconfirm\"O\n" +
-	"\x16DeleteTodoConfirmation\x125\n" +
-	"\aconfirm\x18\x01 \x01(\x0e2\x16.todo.v1.ConfirmActionB\x03\xe0A\x02R\aconfirm\"-\n" +
-	"\x12SummarizeTodosArgs\x12\x17\n" +
-	"\x04user\x18\x01 \x01(\tB\x03\xe0A\x02R\x04user\"k\n" +
-	"\x13PrioritizeTodosArgs\x12\x17\n" +
-	"\x04user\x18\x01 \x01(\tB\x03\xe0A\x02R\x04user\x12;\n" +
+	"\x16todo/v1/todo_mcp.proto\x12\atodo.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x18mcp/v1/annotations.proto\x1a\x12todo/v1/todo.proto\"P\n" +
+	"\x16CreateTodoConfirmation\x126\n" +
+	"\aconfirm\x18\x01 \x01(\x0e2\x16.todo.v1.ConfirmActionB\x04\xe2A\x01\x02R\aconfirm\"P\n" +
+	"\x16UpdateTodoConfirmation\x126\n" +
+	"\aconfirm\x18\x01 \x01(\x0e2\x16.todo.v1.ConfirmActionB\x04\xe2A\x01\x02R\aconfirm\"P\n" +
+	"\x16DeleteTodoConfirmation\x126\n" +
+	"\aconfirm\x18\x01 \x01(\x0e2\x16.todo.v1.ConfirmActionB\x04\xe2A\x01\x02R\aconfirm\".\n" +
+	"\x12SummarizeTodosArgs\x12\x18\n" +
+	"\x04user\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04user\"l\n" +
+	"\x13PrioritizeTodosArgs\x12\x18\n" +
+	"\x04user\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04user\x12;\n" +
 	"\bstrategy\x18\x02 \x01(\x0e2\x1f.todo.v1.PrioritizationStrategyR\bstrategy*^\n" +
 	"\rConfirmAction\x12\x1e\n" +
 	"\x1aCONFIRM_ACTION_UNSPECIFIED\x10\x00\x12\x16\n" +

@@ -1,5 +1,9 @@
 buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2 h1:NbnlmV26O7oZ1iM5tsCI+GEx+3ZSdrhvnKQ/eWSrLiY=
 buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2/go.mod h1:TCt1lluMFnctISJXvkIQ4x3ABrPuUKCWKyjKdkJNBpw=
+buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go v1.36.12-00000000000000-7c27f12bbe66.2 h1:OMujXnTvtVUgefWrpIR6YXSn4RRssCN4Y8qQLFEc8Uc=
+buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go v1.36.12-00000000000000-7c27f12bbe66.2/go.mod h1:kZ9MgyFupt5piI1hdfklJMhjLg2hGfXi15CyD6NlyXI=
+buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go v1.36.12-20261205102345-e5654a3caf37.2 h1:nvu/Nh5XQZAYxmQFxYZWIAz5yO6j/gf4oRrIifNJMgU=
+buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go v1.36.12-20261205102345-e5654a3caf37.2/go.mod h1:kZ9MgyFupt5piI1hdfklJMhjLg2hGfXi15CyD6NlyXI=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
 github.com/the-protobuf-project/protokit v1.4.3 h1:a2NvhaH7AtZPgMvj0Ic878+TLPKq/BvilGiMvcEcVI8=
