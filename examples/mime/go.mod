@@ -27,6 +27,7 @@ require (
 )
 
 require (
+	buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go v1.36.12-20261205102345-e5654a3caf37.2 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/modelcontextprotocol/go-sdk v1.9.0 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
