@@ -1,0 +1,5 @@
+{
+  "integrity": "",
+  "strip_prefix": "tpp_mcp-{VERSION}",
+  "url": "https://github.com/{OWNER}/{REPO}/releases/download/{TAG}/tpp_mcp-{VERSION}.tar.gz"
+}

@@ -1,0 +1,24 @@
+name: Set up kiln
+description: >-
+  Installs the pinned kiln release binary (linux-amd64), checked against the
+  sha256 from that release's SHA256SUMS, and puts it on PATH. kiln is the one
+  version the plugin is tested with: keep it at the version of
+  github.com/the-protobuf-project/kiln/abi/go in go.mod and of tpp_kiln.abi
+  in MODULE.bazel (whose http_archives pin the same release).
+runs:
+  using: composite
+  steps:
+    - name: Install kiln
+      shell: bash
+      env:
+        KILN_VERSION: v0.2.0
+        KILN_SHA256: a29e6a87f877036c754cff4b9b4f999d5cb9b7bbd6ba1c5c55785baddd492d04
+      run: |
+        archive="kiln-$KILN_VERSION-linux-amd64.tar.gz"
+        cd "$RUNNER_TEMP"
+        curl -fsSLO "https://github.com/the-protobuf-project/kiln/releases/download/$KILN_VERSION/$archive"
+        echo "$KILN_SHA256  $archive" | sha256sum --check
+        mkdir -p kiln-bin
+        tar -xzf "$archive" -C kiln-bin kiln
+        echo "$RUNNER_TEMP/kiln-bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/kiln-bin/kiln" --version

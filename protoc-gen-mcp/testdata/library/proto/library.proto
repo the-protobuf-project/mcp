@@ -1,0 +1,64 @@
+// The service, in edition 2023.
+edition = "2023";
+
+package example.library.v1;
+
+import "book.proto";
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "LibraryProto";
+option java_package = "com.example.library.v1";
+
+// Lends books.
+service Library {
+  option (google.api.default_host) = "library.example.com";
+
+  // Gets a book.
+  rpc GetBook(GetBookRequest) returns (Book) {
+    option (google.api.http) = {get: "/v1/{name=shelves/*/books/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists the books of a shelf, ordered by title.
+  rpc ListBooks(ListBooksRequest) returns (ListBooksResponse) {
+    option (google.api.http) = {get: "/v1/{parent=shelves/*}/books"};
+    option (google.api.method_signature) = "parent";
+  }
+}
+
+// The request of GetBook.
+message GetBookRequest {
+  // The name of the book to get.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "library.example.com/Book"
+  ];
+}
+
+// The request of ListBooks.
+message ListBooksRequest {
+  // The shelf whose books to list, such as "shelves/1".
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).child_type = "library.example.com/Book"
+  ];
+
+  // The most books to return. The service may return fewer.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // The page_token of an earlier response, for the page after it.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The response of ListBooks.
+message ListBooksResponse {
+  // The books, ordered by title.
+  repeated Book books = 1;
+
+  // The token of the next page, or empty on the last page.
+  string next_page_token = 2;
+}

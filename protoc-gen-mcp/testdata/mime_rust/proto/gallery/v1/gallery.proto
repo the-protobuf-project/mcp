@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package gallery.v1;
+
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "mcp/v1/annotations.proto";
+
+option go_package = "github.com/the-protobuf-project/mcp/examples/mime/gen/go/gallery/v1;galleryv1";
+option java_multiple_files = true;
+option java_outer_classname = "GalleryProto";
+option java_package = "com.gallery.v1";
+
+// Asset is a single item in the gallery. Every asset carries an IANA media type
+// so an MCP client knows how to render it: Markdown as prose, PNG as an image,
+// PDF as a download, and so on.
+//
+// The asset carries its own content, so GetAsset can return the resource itself
+// rather than a wrapper, as AIP-131 requires.
+message Asset {
+  option (google.api.resource) = {
+    type: "gallery.example.com/Asset"
+    pattern: "assets/{asset}"
+    singular: "asset"
+    plural: "assets"
+  };
+
+  // Relative resource name, e.g. "assets/overview". The last segment is the
+  // asset's stable identifier; AIP-148 keeps it there rather than duplicating
+  // it in an `id` field.
+  string name = 1 [
+    (google.api.field_behavior) = IDENTIFIER,
+    (mcp.v1.field) = {description: "Resource name of the asset, e.g. \"assets/overview\"."}
+  ];
+
+  // Human-readable name shown in the client UI.
+  string title = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The asset's IANA media type, e.g. "text/markdown" or "image/png". This is
+  // the same value carried by the resource declarations on GalleryService.
+  string mime_type = 4 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (mcp.v1.field) = {
+      description: "IANA media type of the asset, e.g. \"text/markdown\"."
+      examples: "text/markdown"
+      examples: "image/png"
+    }
+  ];
+
+  // Canonical URI the asset is served from.
+  string uri = 5 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (mcp.v1.field) = {
+      description: "URI the asset is served from."
+      format: MCP_FIELD_FORMAT_URI
+    }
+  ];
+
+  // Size of the raw content in bytes.
+  int64 size_bytes = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Text content, set when the media type is textual (Markdown, HTML, JSON, CSV).
+  string text = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Raw bytes, set when the media type is binary (PNG, PDF). Serialised as
+  // base64 in JSON, which is why the schema reports it with the "byte" format.
+  bytes data = 8 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (mcp.v1.field) = {
+      description: "Raw bytes for binary media types."
+      format: MCP_FIELD_FORMAT_BYTE
+    }
+  ];
+}
+
+// Request message for GalleryService.ListAssets.
+message ListAssetsRequest {
+  // The maximum number of assets to return. The server may return fewer.
+  int32 page_size = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // A page token from a previous ListAssets call, to fetch the next page.
+  string page_token = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Restricts the listing, e.g. `mime_type = "image/png"`. Empty returns every
+  // asset. AIP-132 reserves a single `filter` string for this, which is why the
+  // media type is not its own request field.
+  string filter = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    (mcp.v1.field) = {
+      title: "Filter"
+      description: "Only return assets matching this filter, e.g. mime_type = \"image/png\". Empty returns every asset."
+      examples: "mime_type = \"text/markdown\""
+    }
+  ];
+}
+
+// Response message for GalleryService.ListAssets.
+message ListAssetsResponse {
+  // The assets in this page of results.
+  repeated Asset assets = 1;
+
+  // Token to pass as `page_token` to retrieve the next page. Empty when this is
+  // the last page.
+  string next_page_token = 2;
+}
+
+// Request message for GalleryService.GetAsset.
+message GetAssetRequest {
+  // Relative resource name of the asset to fetch, e.g. "assets/overview".
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "gallery.example.com/Asset"},
+    (mcp.v1.field) = {
+      description: "Resource name of the asset to fetch, e.g. \"assets/overview\"."
+      examples: "assets/overview"
+    }
+  ];
+}

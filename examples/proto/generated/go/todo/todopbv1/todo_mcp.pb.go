@@ -7,11 +7,9 @@
 package todopbv1
 
 import (
-	_ "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	_ "google.golang.org/protobuf/types/known/emptypb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -377,7 +375,7 @@ var File_todo_v1_todo_mcp_proto protoreflect.FileDescriptor
 
 const file_todo_v1_todo_mcp_proto_rawDesc = "" +
 	"\n" +
-	"\x16todo/v1/todo_mcp.proto\x12\atodo.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x18mcp/v1/annotations.proto\x1a\x12todo/v1/todo.proto\"P\n" +
+	"\x16todo/v1/todo_mcp.proto\x12\atodo.v1\x1a\x1fgoogle/api/field_behavior.proto\"P\n" +
 	"\x16CreateTodoConfirmation\x126\n" +
 	"\aconfirm\x18\x01 \x01(\x0e2\x16.todo.v1.ConfirmActionB\x04\xe2A\x01\x02R\aconfirm\"P\n" +
 	"\x16UpdateTodoConfirmation\x126\n" +
@@ -440,7 +438,6 @@ func file_todo_v1_todo_mcp_proto_init() {
 	if File_todo_v1_todo_mcp_proto != nil {
 		return
 	}
-	file_todo_v1_todo_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

@@ -1,0 +1,17 @@
+// Shelves, in edition 2024.
+edition = "2024";
+
+package example.library.shelves.v1;
+
+import "google/api/resource.proto";
+
+option java_package = "com.example.library.shelves.v1";
+
+// A shelf of books.
+message Shelf {
+  // The books on the shelf, by their resource names.
+  repeated string books = 1;
+
+  // The authors with a book on the shelf, by their resource names.
+  repeated string authors = 2 [(google.api.resource_reference).type = "library.example.com/Author"];
+}

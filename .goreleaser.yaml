@@ -8,7 +8,7 @@ before:
 builds:
   - id: protoc-gen-mcp
     binary: protoc-gen-mcp
-    main: ./plugin/cmd/protoc-gen-mcp
+    main: ./protoc-gen-mcp
     env:
       - CGO_ENABLED=0
     goos:
@@ -20,7 +20,9 @@ builds:
       - arm64
     flags:
       - -trimpath
-    # main.go only consumes main.version (commit/date are not wired in).
+    # main.go only consumes main.version (commit/date are not wired in). The
+    # source already names the same version (scripts/set-version.ts), which
+    # is what `go install ...@vX.Y.Z` builds; release.yaml checks both agree.
     ldflags:
       - -s -w -X main.version=v{{.Version}}
 
@@ -50,27 +52,10 @@ checksum:
 snapshot:
   version_template: '{{ incpatch .Version }}-next'
 
+# The release notes come from .github/workflows/release_prep.sh and GitHub's
+# generated notes (release.yaml creates the release before GoReleaser runs).
 changelog:
-  sort: asc
-  use: github
-  groups:
-    - title: Features
-      regexp: '^.*?feat(\([[:word:]]+\))??!?:.+$'
-      order: 0
-    - title: 'Bug Fixes'
-      regexp: '^.*?fix(\([[:word:]]+\))??!?:.+$'
-      order: 1
-    - title: 'Performance Improvements'
-      regexp: '^.*?perf(\([[:word:]]+\))??!?:.+$'
-      order: 2
-    - title: Others
-      order: 999
-  filters:
-    exclude:
-      - '^docs:'
-      - '^test:'
-      - '^chore:'
-      - typo
+  disable: true
 
 # Homebrew cask, generated and committed to the tap on each release. The url +
 # sha256 for every platform are filled in automatically from the archives below.
@@ -83,7 +68,7 @@ homebrew_casks:
       token: '{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}'
     directory: Casks
     homepage: 'https://github.com/the-protobuf-project/mcp'
-    description: 'Protoc plugin generating MCP server code (Go, Rust, C++) from Protobuf + gRPC definitions'
+    description: 'kiln and protoc plugin generating MCP server code (Go, Rust, C++) from Protobuf + gRPC definitions'
     ids:
       - protoc-gen-mcp-archive
     binaries:
@@ -97,52 +82,13 @@ homebrew_casks:
         end
       end
 
+# release.yaml creates and publishes the release (bazel-contrib's
+# release_ruleset, with the tpp_mcp source archive and its provenance) before
+# this runs; GoReleaser adds the binaries and checksums to it and keeps its
+# name and notes.
 release:
   github:
     owner: the-protobuf-project
     name: mcp
-  draft: false
+  mode: keep-existing
   prerelease: auto
-  name_template: 'v{{.Version}}'
-  header: |
-    ## mcp v{{.Version}}
-
-    `protoc-gen-mcp` generates MCP (Model Context Protocol) server code from your
-    gRPC/Protobuf service definitions. Download the binary for your platform below.
-
-    ### Installation
-
-    #### Homebrew
-    ```bash
-    brew install the-protobuf-project/tap/protoc-gen-mcp
-    ```
-
-    #### Go install (plugin)
-    ```bash
-    go install github.com/the-protobuf-project/mcp/plugin/cmd/protoc-gen-mcp@v{{.Version}}
-    ```
-
-    #### Manual (macOS / Linux)
-    ```bash
-    # Pick your platform, e.g. darwin_arm64 / linux_amd64
-    curl -LO https://github.com/the-protobuf-project/mcp/releases/download/v{{.Version}}/protoc-gen-mcp_{{.Version}}_darwin_arm64.tar.gz
-    tar -xzf protoc-gen-mcp_{{.Version}}_darwin_arm64.tar.gz
-    sudo mv protoc-gen-mcp /usr/local/bin/
-    ```
-
-    #### Proto annotations
-    The MCP proto annotations are published to the Buf Schema Registry; add them
-    as a dependency and generate types in your own client:
-    ```yaml
-    # buf.yaml
-    deps:
-      - buf.build/the-protobuf-project/mcp
-    ```
-
-    Then reference the plugin from `buf.gen.yaml`:
-    ```yaml
-    plugins:
-      - local: protoc-gen-mcp
-        out: generated
-        opt: [lang=go]   # go | rust | cpp | all
-    ```

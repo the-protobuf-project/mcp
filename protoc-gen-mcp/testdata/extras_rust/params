@@ -1,0 +1,1 @@
+lang=rust,paths=source_relative,tools=annotated,max_enum_values=2,short_descriptions=true,output_schema=false

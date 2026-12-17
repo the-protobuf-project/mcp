@@ -1,6 +1,14 @@
 # gazelle:ignore
+load("@protobuf//bazel:proto_descriptor_set.bzl", "proto_descriptor_set")
 load("@protobuf//bazel:proto_library.bzl", "proto_library")
+load("@rules_go//proto:def.bzl", "go_proto_library")
 
+# The mcp.v1 options, and features.proto, the code generation features of
+# protoc-gen-mcp (an extension of google.protobuf.FeatureSet). Other modules
+# depend on this to annotate their services and to set the features:
+#
+#   proto_library(deps = ["@tpp_mcp//protobuf/mcp/v1:mcppb_proto"])
+#
 # Proto imports use paths like "mcp/v1/foo.proto" relative to protobuf/.
 proto_library(
     name = "mcppb_proto",
@@ -10,6 +18,7 @@ proto_library(
         "cache.proto",
         "elicitation.proto",
         "enum.proto",
+        "features.proto",
         "field.proto",
         "field_type.proto",
         "icon.proto",
@@ -26,4 +35,29 @@ proto_library(
         "@protobuf//:duration_proto",
         "@protobuf//:struct_proto",
     ],
+)
+
+# The Go code of mcp.v1 at its go_package, for the go_proto_library of a proto
+# that imports it. Do not link it into a binary that also links the Buf SDK
+# (//protobuf/mcppb): both register the mcp.v1 files.
+go_proto_library(
+    name = "mcppb_go_proto",
+    importpath = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppb",
+    proto = ":mcppb_proto",
+    visibility = ["//visibility:public"],
+)
+
+# Every file of mcp.v1 and its imports as one FileDescriptorSet, for tools
+# that take --descriptor_set_in.
+proto_descriptor_set(
+    name = "mcppb_descriptor_set",
+    visibility = ["//visibility:public"],
+    deps = [":mcppb_proto"],
+)
+
+# The .proto files themselves, for tests that compile protos from a directory.
+filegroup(
+    name = "mcppb_srcs",
+    srcs = glob(["*.proto"]),
+    visibility = ["//visibility:public"],
 )

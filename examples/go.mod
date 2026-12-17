@@ -31,4 +31,4 @@ require (
 // Resolve the plugin and annotations from this checkout rather than a release,
 // so the examples exercise the code under test. Workspace members share their
 // replace directives, so this path must stay inside the repository -- see go.work.
-replace github.com/the-protobuf-project/mcp => ../
+replace github.com/the-protobuf-project/mcp/v2 => ../

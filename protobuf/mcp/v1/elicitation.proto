@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package mcp.v1;
 
-option go_package = "github.com/the-protobuf-project/mcp/protobuf/mcppb";
+option go_package = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppb";
 option java_multiple_files = true;
 option java_outer_classname = "ElicitationProto";
 option java_package = "com.mcp.v1";
@@ -22,7 +22,7 @@ option java_package = "com.mcp.v1";
 //
 // URL mode example:
 //   option (mcp.v1.elicitation) = {
-//     mode: ELICITATION_MODE_URL
+//     mode: MCP_ELICITATION_MODE_URL
 //     message: "Complete authentication via the link below."
 //     url: "https://example.com/auth"
 //     elicitation_id: "auth-session-abc"
@@ -56,6 +56,7 @@ message McpElicitation {
   // attempted but failures are silently ignored and the tool proceeds with
   // the original LLM-provided arguments.
   bool required = 6;
+
   // [Form mode] Ask only the fields the tool's arguments do not already carry
   // (absent, null or empty), and skip the elicitation when they carry them
   // all: a caller who said everything is not asked again.

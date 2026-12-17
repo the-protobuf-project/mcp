@@ -1,0 +1,20 @@
+name: Set up protoc
+description: >-
+  Installs protoc (linux-x86_64), checked against its sha256, and puts it on
+  PATH. Some plugin tests also compile the test cases with protoc, and they
+  skip without it. The same version as the protobuf Bazel module in
+  MODULE.bazel.
+runs:
+  using: composite
+  steps:
+    - name: Install protoc
+      shell: bash
+      env:
+        VERSION: "37.0"
+        SHA256: afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88
+      run: |
+        curl -fsSL -o "$RUNNER_TEMP/protoc.zip" "https://github.com/protocolbuffers/protobuf/releases/download/v$VERSION/protoc-$VERSION-linux-x86_64.zip"
+        echo "$SHA256  $RUNNER_TEMP/protoc.zip" | sha256sum --check
+        unzip -q "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
+        echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/protoc/bin/protoc" --version

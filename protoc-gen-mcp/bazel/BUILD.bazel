@@ -1,0 +1,26 @@
+# kiln is not in the Bazel Central Registry. The tests run the release
+# binary that MODULE.bazel pins (http_archive with its sha256 from the
+# release's SHA256SUMS). Development only: these repositories are dev
+# dependencies, so a module that depends on tpp_mcp cannot build this target.
+alias(
+    name = "kiln",
+    actual = select({
+        ":darwin_amd64": "@kiln_darwin_amd64//:kiln",
+        ":darwin_arm64": "@kiln_darwin_arm64//:kiln",
+        ":linux_amd64": "@kiln_linux_amd64//:kiln",
+        ":linux_arm64": "@kiln_linux_arm64//:kiln",
+    }),
+    visibility = ["//protoc-gen-mcp:__subpackages__"],
+)
+
+[
+    config_setting(
+        name = "{}_{}".format(os, cpu),
+        constraint_values = [
+            "@platforms//os:" + ("macos" if os == "darwin" else os),
+            "@platforms//cpu:" + ("x86_64" if cpu == "amd64" else "aarch64"),
+        ],
+    )
+    for os in ("darwin", "linux")
+    for cpu in ("amd64", "arm64")
+]

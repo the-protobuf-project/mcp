@@ -24,7 +24,8 @@ jobs:
       # mcppb forwards to the Buf SDK, which owns the only registration of
       # mcp.v1 (store#87). Two things can go stale: the forwarding file, and the
       # SDK version pinned in go.mod, which must have been generated from the
-      # protos in protobuf/.
+      # protos in protobuf/. (features.proto is not in the SDK while it uses
+      # the placeholder extension number 9995; see stubs_test.go.)
       - name: Forwarding stubs up to date
         run: |
           go generate ./protobuf/mcppb
@@ -61,7 +62,7 @@ jobs:
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
-        run: go build -ldflags "-s -w" -o /dev/null ./plugin/cmd/protoc-gen-mcp/
+        run: go build -ldflags "-s -w" -o /dev/null ./protoc-gen-mcp
 
   test:
     name: Test (Go)
@@ -71,11 +72,28 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      # protoc-gen-mcp is a kiln plugin: its tests run kiln, and some also
+      # compile the cases with protoc (they skip without it).
+      - uses: ./.github/actions/setup-kiln
+      - uses: ./.github/actions/setup-protoc
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l protoc-gen-mcp protobuf internal)
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt-ed:"; echo "$unformatted"; exit 1
+          fi
+      - run: go vet ./...
       - name: Test all modules
         run: |
           go test ./...
-          cd plugin && go test ./...
-          cd ../examples && go test ./...
+          (cd examples && go test ./...)
+          # examples/mime is outside the workspace on purpose (see its go.mod).
+          (cd examples/mime && GOWORK=off go test ./...)
+      # Every case in protoc-gen-mcp/testdata, under kiln and as protoc and
+      # buf run the plugin, against its golden files.
+      - name: kiln plugin test
+        working-directory: protoc-gen-mcp
+        run: kiln plugin test
 
       # The step above already exercised the Go conformance targets, but it
       # skipped Rust and C++ (their servers are not built in this job) and a
@@ -109,6 +127,14 @@ jobs:
         run: bazel build //... --repo_env=ANDROID_HOME=
       - name: Bazel test
         run: bazel test //... --repo_env=ANDROID_HOME= --test_output=errors
+      # e2e is a module that depends on tpp_mcp as a user's would; the BCR
+      # presubmit runs it against every release (.bcr/presubmit.yml).
+      - name: Bazel test (e2e)
+        working-directory: e2e
+        run: bazel test //... --repo_env=ANDROID_HOME= --test_output=errors
+      # Every BUILD file of the repository is gazelle's.
+      - name: The BUILD files are current
+        run: bazel run //:gazelle --repo_env=ANDROID_HOME= -- -mode=diff
 
   cpp:
     name: Build (C++)
@@ -209,6 +235,10 @@ jobs:
       - name: Cargo test
         working-directory: examples/rust
         run: cargo test --all-targets
+      # The mime gallery's generated Rust handler: resources, templates, icons.
+      - name: Cargo test (mime gallery)
+        working-directory: examples/mime/rust
+        run: cargo test --all-targets
       - name: Build example servers
         working-directory: examples/rust
         run: cargo build --bins
@@ -218,6 +248,87 @@ jobs:
           MCP_CONFORMANCE_LANGS: rust
           MCP_CONFORMANCE_REQUIRE: rust
         run: go test ./conformance/ -v
+
+  kiln-lint:
+    # kiln lint of the protos, with every rule on (-D warnings: a warning
+    # fails the job): the mcp.v1 options and features, and the test cases.
+    #
+    # Only the proto3 test cases are linted. kiln reports
+    # core::0191::proto-version on every other proto2 and editions file
+    # (https://github.com/the-protobuf-project/kiln/issues/27 fixed it only
+    # for files that define FeatureSet extensions, such as features.proto)
+    # and refuses to let that rule be allowed (kiln::lint::cannot-allow); and
+    # the edition 2024 library case cannot meet
+    # core::0191::file-option-consistency
+    # (https://github.com/the-protobuf-project/kiln/issues/34). They are left
+    # out rather than turning any rule off.
+    name: Lint (kiln)
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-kiln
+      - name: mcp.v1 options and features
+        working-directory: protobuf
+        run: kiln -D warnings -I . mcp/v1
+      - name: Test cases (proto3 files)
+        working-directory: protoc-gen-mcp/testdata
+        run: |
+          status=0
+          for root in */proto; do
+            # mcp/ and buf/ are symlinks to the options and to a vendored dependency.
+            mapfile -t files < <(cd "$root" && find . -name '*.proto' -not -path './mcp/*' -not -path './buf/*' \
+              -exec grep -l '^syntax = "proto3";' {} + | sed 's|^\./||' | sort)
+            if [ "${#files[@]}" -eq 0 ]; then
+              echo "$root: no proto3 files (not linted, kiln#27, kiln#34)"
+              continue
+            fi
+            echo "$root: ${files[*]}"
+            (cd "$root" && kiln -D warnings -I . "${files[@]}") || status=1
+          done
+          exit $status
+
+  breaking:
+    # kiln --against on the mcp.v1 options and features.proto. A released
+    # option or feature is never renumbered or retyped. Accept a meant break
+    # only in protobuf/kiln.yaml (kiln reads it from the working directory),
+    # one entry per code and node, with a reason.
+    #
+    # features.proto: (mcp.v1.codegen) = 9995 is a placeholder until the
+    # number is registered in descriptor.proto, and the release workflow
+    # refuses to run while it is. No release has the file yet, so the release
+    # check below cannot see it; on main it is checked from the commit that
+    # adds it, and the PR that moves 9995 to the registered number accepts
+    # {break: renumbered, node: mcp.v1.codegen} in protobuf/kiln.yaml. Delete
+    # that entry after the next release.
+    name: Breaking changes (kiln --against)
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    defaults:
+      run:
+        working-directory: protobuf
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # --against needs the base branch, the pushed range and the tags
+      - uses: ./.github/actions/setup-kiln
+      # Pull requests: since where the branch left its base (kiln uses the
+      # merge base). Pushes to main: since the commit before the push.
+      - name: Against the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: kiln -I . mcp/v1 --against="$BASE"
+      - name: Against the previous main
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: kiln -I . mcp/v1 --against="$BEFORE"
+      # Every channel (the BSR, tpp_mcp, the Go module) is released on v* tags
+      # by release.yaml.
+      - name: Against the last release (v*)
+        run: |
+          tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD)
+          echo "comparing with $tag"
+          kiln -I . mcp/v1 --against="$tag"
 
   google-protobuf-lint:
     name: Lint (Google Protobuf)
@@ -230,6 +341,10 @@ jobs:
           # resolves when the linter runs from here.
           working-directory: protobuf
           paths: mcp/v1/*.proto
+          # One exception, scoped to features.proto: core::0191::proto-version,
+          # which an editions features file cannot meet. Every other rule is
+          # on for every file; see the file.
+          config: .api-linter.yaml
           # Resolve imports through the deps in buf.yaml. Today these protos only
           # import well-known types, which the linter bundles, but nothing here is
           # vendored — the first `google/api/*` import would fail to compile without it.

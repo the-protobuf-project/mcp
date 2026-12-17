@@ -1,0 +1,8 @@
+# The test protos of protoc-gen-mcp reach protobuf/mcp through symlinks
+# (testdata/*/proto/mcp -> protobuf/mcp), which would make each a copy of the
+# package //protobuf/mcp/v1. Bazel skips them; the go_test gets the same files
+# from //protobuf/mcp/v1 (see protoc-gen-mcp/BUILD.bazel).
+ignore_directories([
+    "protoc-gen-mcp/testdata/*/proto/mcp",
+    "protoc-gen-mcp/testdata/_errors/*/mcp",
+])

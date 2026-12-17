@@ -83,15 +83,25 @@ mod tests {
     }
 
     // The URI-template resource is listed separately from concrete resources.
+    // Two templates: the one GalleryService declares, and the one the
+    // generator derives from the google.api.resource of Asset, which the
+    // get_asset tool returns (AIP-131).
     #[test]
     fn resource_template_is_registered() {
         let templates = GalleryServiceMcpHandler::<crate::tests::Stub>::resource_templates();
-        assert_eq!(templates.len(), 1);
-        assert_eq!(templates[0].uri_template, "gallery://assets/{asset}");
+        let uris: Vec<&str> = templates.iter().map(|t| t.uri_template.as_str()).collect();
+        assert_eq!(uris, ["gallery://assets/{asset}", "asset://assets/{asset}"]);
+
+        let declared = &templates[0];
+        assert_eq!(declared.title.as_deref(), Some("Any gallery asset"));
         assert_eq!(
-            templates[0].mime_type.as_deref(),
+            declared.mime_type.as_deref(),
             Some("application/octet-stream")
         );
+
+        let derived = &templates[1];
+        assert_eq!(derived.name, "Asset");
+        assert_eq!(derived.mime_type.as_deref(), Some("application/json"));
     }
 
     // Metadata declared in the proto must reach the client, not just the type.

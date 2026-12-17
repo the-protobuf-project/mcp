@@ -122,7 +122,7 @@ var File_counter_v1_counter_proto protoreflect.FileDescriptor
 const file_counter_v1_counter_proto_rawDesc = "" +
 	"\n" +
 	"\x18counter/v1/counter.proto\x12\n" +
-	"counter.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x18mcp/v1/annotations.proto\x1a\x12mcp/v1/field.proto\"\x83\x01\n" +
+	"counter.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x18mcp/v1/annotations.proto\"\x83\x01\n" +
 	"\x12StreamCountRequest\x12m\n" +
 	"\x06target\x18\x01 \x01(\x05BU\xe2A\x01\x02\xe2\xf3\x18M\n" +
 	"DCount from 0 up to this number. Progress updates are sent each step.\x12\x015\x12\x0210R\x06target\"%\n" +

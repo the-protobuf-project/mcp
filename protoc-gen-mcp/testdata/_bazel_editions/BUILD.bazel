@@ -1,0 +1,44 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+load("//protoc-gen-mcp/bazel:defs.bzl", "golden_test", "mcp_compile")
+
+# A case with editions features (mcp.v1.codegen), built the Bazel way:
+# proto_library compiles src/, protoc runs protoc-gen-mcp on it as a build
+# action (mcp_compile), and golden_test compares what it wrote with golden/.
+# The protos are in src/, not proto/, so "kiln plugin test" and go test,
+# which take every testdata/*/proto as a case, leave this one to Bazel.
+#
+# To regenerate golden/ after a deliberate change:
+#   bazel build //protoc-gen-mcp/testdata/_bazel_editions:gen
+#   rm -rf golden && cp -R ../../../bazel-bin/protoc-gen-mcp/testdata/_bazel_editions/gen golden && chmod -R u+w golden
+
+proto_library(
+    name = "catalog_proto",
+    testonly = True,
+    srcs = ["src/bazelcases/editions/v1/catalog.proto"],
+    strip_import_prefix = "src",
+    deps = [
+        "//protobuf/mcp/v1:mcppb_proto",
+        "@googleapis//google/api:annotations_proto",
+        "@googleapis//google/api:client_proto",
+        "@googleapis//google/api:field_behavior_proto",
+        "@googleapis//google/api:resource_proto",
+    ],
+)
+
+mcp_compile(
+    name = "gen",
+    testonly = True,
+    params = [
+        "lang=all",
+        "paths=source_relative",
+        "rust_license=Apache-2.0",
+    ],
+    proto = ":catalog_proto",
+)
+
+golden_test(
+    name = "golden_test",
+    generated = ":gen",
+    golden = glob(["golden/**"]),
+    golden_dir = "protoc-gen-mcp/testdata/_bazel_editions/golden",
+)

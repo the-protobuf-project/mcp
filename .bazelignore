@@ -1,1 +1,3 @@
 examples
+# A module of its own that depends on this one (bazel test from e2e/).
+e2e

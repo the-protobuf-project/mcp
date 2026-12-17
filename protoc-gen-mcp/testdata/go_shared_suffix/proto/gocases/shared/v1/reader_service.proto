@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package gocases.shared.v1;
+
+import "gocases/shared/v1/library.proto";
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+
+option go_package = "example.com/gocases/shared/v1;sharedv1";
+option java_multiple_files = true;
+option java_outer_classname = "ReaderServiceProto";
+option java_package = "com.gocases.shared.v1";
+
+// Reads the shelves of a library for its readers.
+service ReaderService {
+  option (google.api.default_host) = "library.example.com";
+
+  // Gets a shelf for a reader. The shelf must exist.
+  rpc GetShelf(GetShelfRequest) returns (Shelf) {
+    option (google.api.http) = {get: "/v1/{name=shelves/*}:read"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists the shelves for a reader, ordered by name.
+  rpc ListShelves(ListShelvesRequest) returns (ListShelvesResponse) {
+    option (google.api.http) = {get: "/v1/shelves:read"};
+  }
+}

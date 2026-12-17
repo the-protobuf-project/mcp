@@ -9,17 +9,20 @@ import "mcp/v1/field.proto";
 import "mcp/v1/prompt.proto";
 import "mcp/v1/service_options.proto";
 
-option go_package = "github.com/the-protobuf-project/mcp/protobuf/mcppb";
+option go_package = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppb";
 option java_multiple_files = true;
 option java_outer_classname = "AnnotationsProto";
 option java_package = "com.mcp.v1";
 
-// Attach MCP service options (app, prompts, resources) to a gRPC service.
+// Attach MCP service options to a gRPC service: the app metadata, the
+// resources it exposes, and the default cache hint for its list results.
 extend google.protobuf.ServiceOptions {
   optional McpServiceOptions service = 51000;
 }
 
-// Attach MCP tool options (name/description override) to a single RPC method.
+// Attach MCP tool options to a single RPC method: an id or description
+// override, progress, behavioural hints, a title and icons. Its presence alone
+// opts the RPC in when the plugin selects only annotated RPCs.
 extend google.protobuf.MethodOptions {
   optional McpToolOptions tool = 51001;
 }
@@ -34,7 +37,8 @@ extend google.protobuf.MethodOptions {
   optional McpElicitation elicitation = 51003;
 }
 
-// Attach a description to a message field (for MCP tool schema).
+// Attach JSON Schema metadata to a message field: a description, examples,
+// a format or type override, a deprecation flag and a title.
 extend google.protobuf.FieldOptions {
   optional McpFieldOptions field = 51004;
 }

@@ -2,12 +2,14 @@ syntax = "proto3";
 
 package mcp.v1;
 
-option go_package = "github.com/the-protobuf-project/mcp/protobuf/mcppb";
+option go_package = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppb";
 option java_multiple_files = true;
 option java_outer_classname = "FieldTypeProto";
 option java_package = "com.mcp.v1";
 
-// MCPFieldType enumerates JSON Schema primitive types used by elicitation fields.
+// MCPFieldType enumerates the JSON Schema primitive types that
+// McpFieldOptions.type can force on a field, in place of the type inferred
+// from its proto type.
 enum MCPFieldType {
   // Default value; treated as string.
   MCP_FIELD_TYPE_UNSPECIFIED = 0;

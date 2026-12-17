@@ -1,7 +1,7 @@
 // examples/mime is deliberately its own module, outside go.work and outside the
 // examples module.
 //
-// Its generated code blank-imports github.com/the-protobuf-project/mcp/protobuf/mcppb
+// Its generated code blank-imports github.com/the-protobuf-project/mcp/v2/protobuf/mcppb
 // — the mcp.v1 annotations from this repository — while the other examples use
 // the published mcp.protobuf ones. Both register extension 51000 on
 // google.protobuf.ServiceOptions, and a binary containing the two panics during
@@ -16,10 +16,10 @@
 // example moves to it together; see README.md.
 module github.com/the-protobuf-project/mcp/examples/mime
 
-go 1.26.4
+go 1.27.0
 
 require (
-	github.com/the-protobuf-project/mcp v0.0.0
+	github.com/the-protobuf-project/mcp/v2 v2.0.0-00010101000000-000000000000
 	github.com/the-protobuf-project/runtime-go/agents v0.1.0
 	google.golang.org/genproto/googleapis/api v0.0.0-20261019180522-ce908d29299b
 	google.golang.org/grpc v1.85.1
@@ -43,4 +43,4 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261019180522-ce908d29299b // indirect
 )
 
-replace github.com/the-protobuf-project/mcp => ../..
+replace github.com/the-protobuf-project/mcp/v2 => ../..

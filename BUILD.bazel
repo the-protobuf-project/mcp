@@ -1,4 +1,8 @@
 load("@gazelle//:def.bzl", "gazelle")
 
-# gazelle:prefix github.com/the-protobuf-project/mcp
+# gazelle:prefix github.com/the-protobuf-project/mcp/v2
+# //protobuf/mcppb (aliases of the Buf SDK) and //protobuf/mcp/v1:mcppb_go_proto
+# (the Go code of the protos, for other modules) share an import path. Go code
+# in this module uses the aliases.
+# gazelle:resolve go github.com/the-protobuf-project/mcp/v2/protobuf/mcppb //protobuf/mcppb
 gazelle(name = "gazelle")

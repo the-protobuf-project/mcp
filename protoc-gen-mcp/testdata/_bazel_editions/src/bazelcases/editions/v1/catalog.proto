@@ -1,0 +1,142 @@
+edition = "2023";
+
+// bazelcases.editions.v1 is a test API for protoc-gen-mcp built with Bazel:
+// proto_library compiles it, and protoc runs the plugin on it as a build
+// action. Its features override the defaults at file, service, method,
+// message, field and enum level.
+package bazelcases.editions.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "mcp/v1/annotations.proto";
+import "mcp/v1/features.proto";
+
+option features.(mcp.v1.codegen) = {
+  tool_selection: TOOL_SELECTION_ANNOTATED
+  description_style: DESCRIPTION_STYLE_FIRST_SENTENCE
+  enum_listing: ENUM_LISTING_PATTERN
+};
+option go_package = "example.com/bazelcases/editions/v1;editionsv1";
+option java_multiple_files = true;
+option java_outer_classname = "CatalogProto";
+option java_package = "com.bazelcases.editions.v1";
+
+// Serves the books of a catalog.
+service CatalogService {
+  option (google.api.default_host) = "catalog.example.com";
+  option features.(mcp.v1.codegen) = {output_schema: OUTPUT_SCHEMA_OMITTED};
+
+  // Gets a book. The book must exist.
+  rpc GetBook(GetBookRequest) returns (Book) {
+    option features.(mcp.v1.codegen) = {output_schema: OUTPUT_SCHEMA_DECLARED};
+    option (google.api.http) = {get: "/v1/{name=books/*}"};
+    option (google.api.method_signature) = "name";
+    option (mcp.v1.tool) = {};
+  }
+
+  // Lists the books of the catalog, ordered by name.
+  rpc ListBooks(ListBooksRequest) returns (ListBooksResponse) {
+    option (google.api.http) = {get: "/v1/books"};
+    option (mcp.v1.tool) = {};
+  }
+
+  // Deletes a book. Not annotated, so it is no tool.
+  rpc DeleteBook(DeleteBookRequest) returns (Book) {
+    option (google.api.http) = {delete: "/v1/{name=books/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// A book in the catalog.
+message Book {
+  option (google.api.resource) = {
+    type: "catalog.example.com/Book"
+    pattern: "books/{book}"
+    singular: "book"
+    plural: "books"
+  };
+
+  // The resource name of the book. Format: books/{book}.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The title of the book. Shown to readers. Free text.
+  string title = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    features.(mcp.v1.codegen) = {description_style: DESCRIPTION_STYLE_FULL}
+  ];
+
+  // The genre of the book. Set by the catalog. Never empty.
+  Genre genre = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The format the book is printed in. Chosen by the publisher.
+  Format format = 4 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The request message for CatalogService.GetBook.
+message GetBookRequest {
+  // The name of the book to get. Format: books/{book}.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "catalog.example.com/Book"}
+  ];
+}
+
+// The request message for CatalogService.ListBooks.
+message ListBooksRequest {
+  // The maximum number of books to return. The service may return fewer.
+  // If unspecified, at most 50 books are returned; the maximum is 1000.
+  int32 page_size = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // A page token, received from a previous ListBooks call. Provide it to get
+  // the next page.
+  string page_token = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The response message for CatalogService.ListBooks.
+message ListBooksResponse {
+  // The books, ordered by name.
+  repeated Book books = 1;
+
+  // A token to get the next page. Empty when there are no more pages.
+  string next_page_token = 2;
+}
+
+// The request message for CatalogService.DeleteBook.
+message DeleteBookRequest {
+  // The name of the book to delete. Format: books/{book}.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "catalog.example.com/Book"}
+  ];
+}
+
+// The genre of a book. Written as a pattern (the file's enum_listing).
+enum Genre {
+  // The genre is not known.
+  GENRE_UNSPECIFIED = 0;
+
+  // A novel or a story.
+  GENRE_FICTION = 1;
+
+  // A book of facts.
+  GENRE_NONFICTION = 2;
+
+  // A book of poems.
+  GENRE_POETRY = 3;
+}
+
+// The format of a book. Every value is listed.
+enum Format {
+  option features.(mcp.v1.codegen) = {enum_listing: ENUM_LISTING_FULL};
+
+  // The format is not known.
+  FORMAT_UNSPECIFIED = 0;
+
+  // A hardcover book.
+  FORMAT_HARDCOVER = 1;
+
+  // A paperback book.
+  FORMAT_PAPERBACK = 2;
+}

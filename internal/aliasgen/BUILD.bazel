@@ -1,0 +1,14 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library")
+
+go_library(
+    name = "aliasgen_lib",
+    srcs = ["main.go"],
+    importpath = "github.com/the-protobuf-project/mcp/v2/internal/aliasgen",
+    visibility = ["//visibility:private"],
+)
+
+go_binary(
+    name = "aliasgen",
+    embed = [":aliasgen_lib"],
+    visibility = ["//:__subpackages__"],
+)

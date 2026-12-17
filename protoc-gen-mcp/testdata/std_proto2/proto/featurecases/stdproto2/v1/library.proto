@@ -1,0 +1,107 @@
+syntax = "proto2";
+
+// featurecases.stdproto2.v1 is a test API for protoc-gen-mcp: proto2 syntax that stands for features: required (LEGACY_REQUIRED), packed (PACKED) and a group (DELIMITED); enums are closed.
+package featurecases.stdproto2.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+
+option go_package = "example.com/featurecases/stdproto2/v1;stdproto2v1";
+option java_multiple_files = true;
+option java_outer_classname = "LibraryProto";
+option java_package = "com.featurecases.stdproto2.v1";
+
+// Serves the shelves of a library.
+service LibraryService {
+  option (google.api.default_host) = "library.example.com";
+
+  // Gets a shelf. The shelf must exist.
+  rpc GetShelf(GetShelfRequest) returns (Shelf) {
+    option (google.api.http) = {get: "/v1/{name=shelves/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists the shelves of the library, ordered by name.
+  rpc ListShelves(ListShelvesRequest) returns (ListShelvesResponse) {
+    option (google.api.http) = {get: "/v1/shelves"};
+  }
+}
+
+// A shelf of books.
+message Shelf {
+  option (google.api.resource) = {
+    type: "library.example.com/Shelf"
+    pattern: "shelves/{shelf}"
+    singular: "shelf"
+    plural: "shelves"
+  };
+
+  // The resource name of the shelf. Format: shelves/{shelf}.
+  optional string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The revision of the shelf. The protobuf runtimes refuse a shelf without
+  // it.
+  required int64 revision = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // The heights of the shelf's rows, in centimetres. Packed on the wire.
+  repeated int32 row_heights = 3 [
+    packed = true,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // The widths of the shelf's rows, in centimetres. Not packed, as proto2
+  // has it.
+  repeated int32 row_widths = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Where the shelf stands. A proto2 group: DELIMITED on the wire.
+  optional group Location = 5 [(google.api.field_behavior) = OPTIONAL] {
+    // The floor the shelf is on, counted from 0.
+    optional int32 floor = 6 [(google.api.field_behavior) = OPTIONAL];
+  }
+
+  // How full the shelf is. Closed, as every proto2 enum is.
+  optional Fill fill = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// The request message for LibraryService.GetShelf.
+message GetShelfRequest {
+  // The name of the shelf to get. Format: shelves/{shelf}.
+  optional string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "library.example.com/Shelf"}
+  ];
+}
+
+// The request message for LibraryService.ListShelves.
+message ListShelvesRequest {
+  // The maximum number of shelves to return. The service may return fewer.
+  // If unspecified, at most 50 shelves are returned; the maximum is 1000.
+  optional int32 page_size = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // A page token, received from a previous ListShelves call. Provide it to
+  // get the next page.
+  optional string page_token = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The response message for LibraryService.ListShelves.
+message ListShelvesResponse {
+  // The shelves, ordered by name.
+  repeated Shelf shelves = 1;
+
+  // A token to get the next page. Empty when there are no more pages.
+  optional string next_page_token = 2;
+}
+
+// How full a shelf is.
+enum Fill {
+  // The fill is not known.
+  FILL_UNSPECIFIED = 0;
+
+  // The shelf holds no books.
+  FILL_EMPTY = 1;
+
+  // The shelf has no room left.
+  FILL_FULL = 2;
+}

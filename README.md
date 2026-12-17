@@ -118,10 +118,18 @@ sequenceDiagram
 ### Plugin
 
 ```bash
-go install github.com/the-protobuf-project/mcp/plugin/cmd/protoc-gen-mcp@latest
+brew install the-protobuf-project/tap/protoc-gen-mcp
+# or
+go install github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp@latest
 ```
 
 Or download a binary from [GitHub Releases](https://github.com/the-protobuf-project/mcp/releases).
+Bazel users depend on the module `tpp_mcp` (`@tpp_mcp//protoc-gen-mcp`).
+
+`protoc-gen-mcp` is a [kiln](https://github.com/the-protobuf-project/kiln)
+plugin. `kiln --emit=mcp=gen` runs it directly; under protoc and buf the plugin
+runs kiln itself for the API graph, so kiln must be installed (or `KILN` must
+name it). See [protoc-gen-mcp/README.md](protoc-gen-mcp/README.md).
 
 ### MCP annotation types
 
@@ -485,16 +493,17 @@ themes, and audience/priority annotations.
 
 ```text
 mcp/
-├── go.mod                     # Root Go module (plugin)
+├── go.mod                     # Root Go module (github.com/the-protobuf-project/mcp/v2)
 ├── go.work                    # Workspace (root + examples)
-├── MODULE.bazel               # Bazel module
+├── MODULE.bazel               # Bazel module tpp_mcp
 ├── Justfile                   # Common dev tasks
 ├── protobuf/                  # Publishable buf module (BSR)
-│   └── mcp/v1/                # MCP annotation .proto source files
-├── plugin/
-│   ├── cmd/protoc-gen-mcp/    # Plugin binary (go install target)
-│   └── generator/             # Code generation (Go, Rust, C++)
-│       └── templates/         # go.tpl, rust.tpl, cpp/*.tpl
+│   ├── mcp/v1/                # MCP annotation .proto source files, and features.proto
+│   └── mcppb/                 # Go import path of mcp.v1 (forwards to the Buf SDK)
+├── protoc-gen-mcp/            # The plugin, a kiln plugin (go install target)
+│   ├── templates/             # go.tpl, rust.tpl, cpp/*.tpl
+│   └── testdata/              # Test cases and their golden files (kiln plugin test)
+├── e2e/                       # Bazel module that uses tpp_mcp as a consumer would
 ├── examples/                  # Separate Go module (replaces the root module)
 │   ├── proto/                 # TodoService + CounterService definitions
 │   ├── go/                    # Go examples (http, stdio, sse, grpc-gateway, counter)

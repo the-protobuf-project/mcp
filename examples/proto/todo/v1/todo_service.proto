@@ -4,7 +4,6 @@ package todo.v1;
 
 import "google/api/annotations.proto";
 import "google/api/client.proto";
-import "google/api/field_behavior.proto";
 import "google/protobuf/empty.proto";
 import "mcp/v1/annotations.proto";
 import "todo/v1/todo.proto";

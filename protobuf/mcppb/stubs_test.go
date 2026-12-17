@@ -16,7 +16,7 @@ import (
 
 	mcpv1 "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1"
 
-	"github.com/the-protobuf-project/mcp/protobuf/mcppb"
+	"github.com/the-protobuf-project/mcp/v2/protobuf/mcppb"
 )
 
 // TestOneRegistration holds the GitHub import path and the Buf SDK path in one
@@ -57,6 +57,27 @@ func normalize(f *descriptorpb.FileDescriptorProto) *descriptorpb.FileDescriptor
 		}
 	}
 	return f
+}
+
+// placeholderNumber is the FeatureSet extension number that
+// mcp/v1/features.proto uses until the number is registered in
+// google/protobuf/descriptor.proto. A file that declares it cannot be on the
+// BSR yet, so it cannot be in the pinned SDK either.
+const placeholderNumber = 9995
+
+// placeholder reports whether f is mcp/v1/features.proto still declaring
+// (mcp.v1.codegen) with the placeholder number. Once the number changes,
+// the file must be pushed and pinned like every other.
+func placeholder(f *descriptorpb.FileDescriptorProto) bool {
+	if f.GetName() != "mcp/v1/features.proto" {
+		return false
+	}
+	for _, x := range f.GetExtension() {
+		if x.GetName() == "codegen" && x.GetExtendee() == ".google.protobuf.FeatureSet" && x.GetNumber() == placeholderNumber {
+			return true
+		}
+	}
+	return false
 }
 
 // TestPinnedSDKMatchesProtos checks that the Buf SDK version pinned in go.mod
@@ -100,7 +121,11 @@ func TestPinnedSDKMatchesProtos(t *testing.T) {
 		delete(want, fd.Path())
 		return true
 	})
-	for name := range want {
+	for name, f := range want {
+		if placeholder(f) {
+			t.Logf("%s is not in the pinned SDK: it declares (mcp.v1.codegen) with the placeholder number %d, and is pushed to the BSR only once a registered number replaces it (the release workflow refuses to run before that)", name, placeholderNumber)
+			continue
+		}
 		for _, p := range prefixes {
 			if strings.HasPrefix(name, p) {
 				t.Errorf("%s is in protobuf/ but not in the pinned SDK; push it and update go.mod", name)
