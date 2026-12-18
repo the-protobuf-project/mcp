@@ -73,6 +73,10 @@ homebrew_casks:
       - protoc-gen-mcp-archive
     binaries:
       - protoc-gen-mcp
+    # Under protoc and buf the plugin runs kiln to get the API graph and facts
+    # (kiln >= 0.2.0; the tap's kiln cask tracks the latest release).
+    dependencies:
+      - cask: the-protobuf-project/tap/kiln
     # Homebrew deprecated `postflight`; GoReleaser hooks can only emit that,
     # so the install steps go in a custom block instead.
     custom_block: |
