@@ -4,7 +4,6 @@ package counter.v1;
 
 import "google/api/field_behavior.proto";
 import "mcp/v1/annotations.proto";
-import "mcp/v1/field.proto";
 
 option go_package = "github.com/the-protobuf-project/mcp/examples/proto/generated/go/counter/counterpbv1;counterpbv1";
 option java_multiple_files = true;

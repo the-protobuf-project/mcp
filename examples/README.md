@@ -102,7 +102,7 @@ Clients request progress by including `progressToken` in `params._meta` when cal
 Install the plugin and generate code for all languages:
 
 ```bash
-go install github.com/the-protobuf-project/mcp/plugin/cmd/protoc-gen-mcp@latest
+go install github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp@latest
 
 cd examples
 buf generate

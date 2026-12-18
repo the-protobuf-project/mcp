@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package todo.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/protobuf/empty.proto";
+import "mcp/v1/annotations.proto";
+import "todo/v1/todo.proto";
+
+option go_package = "github.com/the-protobuf-project/mcp/examples/proto/generated/go/todo/todopbv1;todopbv1";
+option java_multiple_files = true;
+option java_outer_classname = "TodoServiceProto";
+option java_package = "com.todo.v1";
+
+// Service for managing todo items.
+service TodoService {
+  option (google.api.default_host) = "the-protobuf-project.app.todo.v1";
+  option (mcp.v1.service) = {
+    app: {
+      display_name: "Todo App"
+      version: "1.0.0"
+      description: "A simple todo management application"
+    }
+  };
+
+  // Creates a new todo item.
+  rpc CreateTodo(CreateTodoRequest) returns (Todo) {
+    option (google.api.http) = {
+      post: "/v1/{parent=users/*}/todos"
+      body: "todo"
+    };
+    option (google.api.method_signature) = "parent,todo,todo_id";
+    option (mcp.v1.tool) = {description: "Creates a new todo item under a user. Requires parent (e.g. users/alice), a todo object with title/description/priority, and a unique todo_id."};
+    option (mcp.v1.elicitation) = {
+      message: "Please confirm the todo details before creating."
+      schema: "todo.v1.CreateTodoConfirmation"
+    };
+  }
+
+  // Retrieves a todo item by resource name.
+  rpc GetTodo(GetTodoRequest) returns (Todo) {
+    option (google.api.http) = {get: "/v1/{name=users/*/todos/*}"};
+    option (google.api.method_signature) = "name";
+    option (mcp.v1.tool) = {description: "Retrieves a single todo item by its resource name (e.g. users/alice/todos/abc123)."};
+    option (mcp.v1.prompt) = {
+      id: "summarize_todos"
+      description: "Summarize all pending todo items for a user"
+      schema: "todo.v1.SummarizeTodosArgs"
+    };
+  }
+
+  // Lists todo items with optional filtering.
+  rpc ListTodos(ListTodosRequest) returns (ListTodosResponse) {
+    option (google.api.http) = {get: "/v1/{parent=users/*}/todos"};
+    option (google.api.method_signature) = "parent";
+    option (mcp.v1.tool) = {description: "Lists all todo items for a user. Supports pagination via page_size and page_token."};
+    option (mcp.v1.prompt) = {
+      id: "prioritize_todos"
+      description: "Suggest a priority ordering for a user's incomplete todos"
+      schema: "todo.v1.PrioritizeTodosArgs"
+    };
+  }
+
+  // Updates an existing todo item.
+  rpc UpdateTodo(UpdateTodoRequest) returns (Todo) {
+    option (google.api.http) = {
+      patch: "/v1/{todo.name=users/*/todos/*}"
+      body: "todo"
+    };
+    option (google.api.method_signature) = "todo,update_mask";
+    option (mcp.v1.tool) = {description: "Updates an existing todo item. Send the todo with its resource name and the fields to update. Use update_mask to specify which fields to modify."};
+    option (mcp.v1.elicitation) = {
+      message: "Please confirm the changes to this todo item."
+      schema: "todo.v1.UpdateTodoConfirmation"
+    };
+  }
+
+  // Deletes a todo item by resource name.
+  rpc DeleteTodo(DeleteTodoRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/v1/{name=users/*/todos/*}"};
+    option (google.api.method_signature) = "name";
+    option (mcp.v1.tool) = {description: "Permanently deletes a todo item by its resource name. This action cannot be undone."};
+    option (mcp.v1.elicitation) = {
+      message: "Are you sure you want to delete this todo? This action cannot be undone."
+      schema: "todo.v1.DeleteTodoConfirmation"
+    };
+  }
+}

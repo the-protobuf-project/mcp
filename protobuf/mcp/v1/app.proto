@@ -4,7 +4,7 @@ package mcp.v1;
 
 import "mcp/v1/icon.proto";
 
-option go_package = "github.com/the-protobuf-project/mcp/protobuf/mcppb";
+option go_package = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1";
 option java_multiple_files = true;
 option java_outer_classname = "AppProto";
 option java_package = "com.mcp.v1";

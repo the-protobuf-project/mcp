@@ -1,0 +1,169 @@
+edition = "2023";
+
+// Code generation features for protoc-gen-mcp.
+//
+// These are editions features: an extension of google.protobuf.FeatureSet,
+// set with `option features.(mcp.v1.codegen).NAME = VALUE;` on a file, and on
+// the service, method, message, field or enum each feature lists as a target.
+// A value set on an element is inherited by everything nested in it. They
+// change only how protoc-gen-mcp writes code and schemas, never what the API
+// is; what the API is (tool names, descriptions, resources, prompts,
+// elicitations) is said by the options in annotations.proto.
+//
+// Features exist only in edition files. A proto2 or proto3 file cannot set
+// them and gets the defaults of its syntax.
+//
+// Every feature defaults to its UNSPECIFIED value in every edition. UNSPECIFIED
+// means "not stated in the proto": the plugin then uses its parameter of the
+// same purpose (tools, output_schema, short_descriptions, max_enum_values),
+// and without one it generates what it always has. So a file that sets no
+// feature generates the same code as before features existed, whatever its
+// edition. A value set in the proto wins over the parameter. This is the
+// scheme protoc-gen-go uses for its api_level feature and its
+// default_api_level parameter.
+//
+// Only bool and enum features are possible, so settings that take a number
+// or a string (max_enum_values, package_suffix, rust_license) stay plugin
+// parameters.
+package mcp.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option go_package = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1";
+option java_multiple_files = true;
+option java_outer_classname = "FeaturesProto";
+option java_package = "com.mcp.v1";
+
+// Adds protoc-gen-mcp's code generation features to every FeatureSet.
+//
+// The number is provisional. Upstream protobuf asks a project with its own
+// features to claim a number above 9999 by adding a declaration to
+// descriptor.proto, as pb.cpp (1000) and pb.go (1002) are declared there.
+// Until that declaration is in a protoc release, no number above 10000
+// compiles, so this uses 9995 from the range FeatureSet keeps for testing.
+// It must be replaced by the registered number before this file is published.
+extend google.protobuf.FeatureSet {
+  McpFeatures codegen = 9995;
+}
+
+// The code generation features of protoc-gen-mcp.
+message McpFeatures {
+  // Which RPCs of a service become MCP tools.
+  enum ToolSelection {
+    // Not stated in the proto: the plugin's `tools` parameter decides, and
+    // without it every eligible RPC becomes a tool.
+    TOOL_SELECTION_UNSPECIFIED = 0;
+
+    // Every eligible RPC becomes a tool. RPCs that cannot be a tool in the
+    // target language (client streaming, or server streaming in C++) are
+    // skipped.
+    TOOL_SELECTION_ALL = 1;
+
+    // Only RPCs that carry the (mcp.v1.tool) option become tools. An RPC that
+    // carries it but cannot be a tool in the target language fails the run.
+    TOOL_SELECTION_ANNOTATED = 2;
+  }
+
+  // Whether a tool declares the outputSchema MCP allows it.
+  enum OutputSchema {
+    // Not stated in the proto: the plugin's `output_schema` parameter
+    // decides, and without it the schema is declared.
+    OUTPUT_SCHEMA_UNSPECIFIED = 0;
+
+    // The tool declares the JSON Schema of its response as outputSchema.
+    OUTPUT_SCHEMA_DECLARED = 1;
+
+    // The tool declares no outputSchema, which makes the tools/list result
+    // smaller. Clients still receive structured content.
+    OUTPUT_SCHEMA_OMITTED = 2;
+  }
+
+  // How much of a field's description goes into a tool's schema.
+  enum DescriptionStyle {
+    // Not stated in the proto: the plugin's `short_descriptions` parameter
+    // decides, and without it every description is kept whole.
+    DESCRIPTION_STYLE_UNSPECIFIED = 0;
+
+    // The description is kept whole wherever the field appears.
+    DESCRIPTION_STYLE_FULL = 1;
+
+    // Where the field is two or more messages below the request, or in a
+    // shared $defs entry, only its first sentence is kept. The request's own
+    // fields, and those of the messages it holds directly, keep theirs whole.
+    DESCRIPTION_STYLE_FIRST_SENTENCE = 2;
+  }
+
+  // How an enum's values are written into a tool's schema.
+  enum EnumListing {
+    // Not stated in the proto: the plugin's `max_enum_values` parameter
+    // decides. An enum with more values than it allows is written as a
+    // pattern; without it, or at 0, every value is listed.
+    ENUM_LISTING_UNSPECIFIED = 0;
+
+    // Every value is listed, whatever max_enum_values allows.
+    ENUM_LISTING_FULL = 1;
+
+    // The enum is written as a string pattern on its values' common prefix,
+    // with a few values as examples, whatever its size. The server still
+    // refuses a value the enum does not have.
+    ENUM_LISTING_PATTERN = 2;
+  }
+
+  // Which RPCs of a service become tools. Replaces the `tools` parameter
+  // for the file or service it is set on.
+  ToolSelection tool_selection = 1 [
+    retention = RETENTION_RUNTIME,
+    targets = TARGET_TYPE_FILE,
+    targets = TARGET_TYPE_SERVICE,
+    feature_support = {edition_introduced: EDITION_2023},
+    edition_defaults = {edition: EDITION_LEGACY, value: "TOOL_SELECTION_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_PROTO3, value: "TOOL_SELECTION_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_2023, value: "TOOL_SELECTION_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_2024, value: "TOOL_SELECTION_UNSPECIFIED"}
+  ];
+
+  // Whether tools declare an outputSchema. Replaces the `output_schema`
+  // parameter for the file, service or method it is set on.
+  OutputSchema output_schema = 2 [
+    retention = RETENTION_RUNTIME,
+    targets = TARGET_TYPE_FILE,
+    targets = TARGET_TYPE_SERVICE,
+    targets = TARGET_TYPE_METHOD,
+    feature_support = {edition_introduced: EDITION_2023},
+    edition_defaults = {edition: EDITION_LEGACY, value: "OUTPUT_SCHEMA_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_PROTO3, value: "OUTPUT_SCHEMA_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_2023, value: "OUTPUT_SCHEMA_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_2024, value: "OUTPUT_SCHEMA_UNSPECIFIED"}
+  ];
+
+  // How much of a field's description a schema keeps. Replaces the
+  // `short_descriptions` parameter for the file, message or field it is set
+  // on.
+  DescriptionStyle description_style = 3 [
+    retention = RETENTION_RUNTIME,
+    targets = TARGET_TYPE_FILE,
+    targets = TARGET_TYPE_MESSAGE,
+    targets = TARGET_TYPE_FIELD,
+    feature_support = {edition_introduced: EDITION_2023},
+    edition_defaults = {edition: EDITION_LEGACY, value: "DESCRIPTION_STYLE_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_PROTO3, value: "DESCRIPTION_STYLE_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_2023, value: "DESCRIPTION_STYLE_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_2024, value: "DESCRIPTION_STYLE_UNSPECIFIED"}
+  ];
+
+  // How an enum's values are written into schemas. Replaces the
+  // `max_enum_values` parameter for the file or enum it is set on; the
+  // threshold itself is a number, so it stays a parameter. It is resolved on
+  // the enum, not on the fields that use it, because an enum's schema is
+  // shared by all of them.
+  EnumListing enum_listing = 4 [
+    retention = RETENTION_RUNTIME,
+    targets = TARGET_TYPE_FILE,
+    targets = TARGET_TYPE_ENUM,
+    feature_support = {edition_introduced: EDITION_2023},
+    edition_defaults = {edition: EDITION_LEGACY, value: "ENUM_LISTING_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_PROTO3, value: "ENUM_LISTING_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_2023, value: "ENUM_LISTING_UNSPECIFIED"},
+    edition_defaults = {edition: EDITION_2024, value: "ENUM_LISTING_UNSPECIFIED"}
+  ];
+}

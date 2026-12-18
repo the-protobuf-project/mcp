@@ -1,7 +1,7 @@
 # mcp Justfile
 # Run `just --list` to see all available recipes.
 
-mod := "github.com/the-protobuf-project/mcp"
+mod := "github.com/the-protobuf-project/mcp/v2"
 bin := "protoc-gen-mcp"
 
 # Default: list all recipes
@@ -10,17 +10,17 @@ default:
 
 # Build the protoc-gen-mcp plugin
 build:
-    go build -o ./bin/{{bin}} ./plugin/cmd/protoc-gen-mcp/
+    go build -o ./bin/{{bin}} ./protoc-gen-mcp/
 
 # Build with version info baked in (for releases)
 build-release version="dev":
-    go build -trimpath -ldflags "-s -w -X main.version={{version}}" -o ./bin/{{bin}} ./plugin/cmd/protoc-gen-mcp/
+    go build -trimpath -ldflags "-s -w -X main.version={{version}}" -o ./bin/{{bin}} ./protoc-gen-mcp/
 
 # Cross-compile for a specific OS/ARCH
 build-cross os arch version="dev":
     GOOS={{os}} GOARCH={{arch}} go build -trimpath -ldflags "-s -w -X main.version={{version}}" \
         -o ./bin/{{bin}}-{{os}}-{{arch}}{{if os == "windows" { ".exe" } else { "" } }} \
-        ./plugin/cmd/protoc-gen-mcp/
+        ./protoc-gen-mcp/
 
 # Build binaries for all release platforms
 build-all version="dev":
@@ -33,7 +33,7 @@ build-all version="dev":
 
 # Install the plugin to $GOPATH/bin
 install:
-    go install ./plugin/cmd/protoc-gen-mcp/
+    go install ./protoc-gen-mcp/
 
 # Run golangci-lint
 lint:
@@ -41,7 +41,7 @@ lint:
 
 # Run go vet
 vet:
-    go vet ./plugin/...
+    go vet ./...
 
 # Check formatting
 fmt-check:
@@ -55,17 +55,20 @@ fmt:
 buf-lint:
     cd protobuf && buf lint
 
-# Regenerate protobuf/mcppb, which forwards to the Buf SDK pinned in go.mod
-# (store#87: the SDK owns the only registration of mcp.v1). After editing
-# protobuf/mcp/v1: buf push (a branch label is enough), then
-# go get buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go@<commit>,
-# then run this.
+# Regenerate protobuf/mcppbv1, the Go package of protobuf/mcp/v1 (protoc-gen-go
+# at the version in go.mod, built into ./bin), and the features' edition
+# defaults the plugin embeds (protoc-gen-mcp/defaults.binpb). protoc on PATH.
+# CI's "Generated mcppbv1 is current" job runs the same and fails on a diff.
 proto-gen-go:
-    go generate ./protobuf/mcppb
+    go generate ./protobuf/mcppbv1 ./protoc-gen-mcp
 
-# Run all Go tests
+# Run all Go tests (the plugin's tests need kiln and protoc on PATH)
 test:
     go test ./...
+
+# Run every test case of the plugin under kiln and as protoc runs it
+test-plugin:
+    cd protoc-gen-mcp && kiln plugin test
 
 # Run tests with verbose output
 test-verbose:
@@ -135,7 +138,7 @@ generate: proto-gen-go build
     cd examples && PATH="{{justfile_directory()}}/bin:$PATH" buf generate
     # generated Go lives in the examples module, so it is formatted from there
     cd examples && go fmt ./proto/generated/go/...
-    go fmt ./plugin/...
+    go fmt ./protoc-gen-mcp/...
     just generate-cpp
     just generate-mime
 
@@ -164,11 +167,11 @@ clean:
 
 
 # Push proto module to buf.build/the-protobuf-project/mcp
-buf-push:
+buf-push: check-feature-number
     cd protobuf && buf push
 
 # Push proto module with a specific label (e.g. a release tag)
-buf-push-label label:
+buf-push-label label: check-feature-number
     cd protobuf && buf push --label {{label}}
 
 # Dry-run publish Rust proto library to crates.io
@@ -179,8 +182,16 @@ publish-crates-dry:
 publish-crates:
     cd protobuf/rust && cargo publish
 
+# Fail while (mcp.v1.codegen) still uses the placeholder extension number 9995,
+# the same check as the verify job in .github/workflows/release.yaml.
+check-feature-number:
+    @if grep -nE '^[[:space:]]*McpFeatures[[:space:]]+codegen[[:space:]]*=[[:space:]]*9995[[:space:]]*;' protobuf/mcp/v1/features.proto; then \
+        echo "error: (mcp.v1.codegen) still uses the placeholder extension number 9995; register a number before releasing" >&2; \
+        exit 1; \
+    fi
+
 # Create release archives for all platforms and push protos to BSR
-release version: clean (build-all version)
+release version: check-feature-number clean (build-all version)
     mkdir -p dist
     cd bin && for f in {{bin}}-*; do \
         if echo "$f" | grep -q windows; then \

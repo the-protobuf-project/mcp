@@ -1,0 +1,30 @@
+// Books, in proto3.
+syntax = "proto3";
+
+package example.library.v1;
+
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "BookProto";
+option java_package = "com.example.library.v1";
+
+// A book in the library.
+message Book {
+  option (google.api.resource) = {
+    type: "library.example.com/Book"
+    pattern: "shelves/{shelf}/books/{book}"
+    singular: "book"
+    plural: "books"
+  };
+
+  // The resource name of the book.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The title of the book.
+  string title = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // The resource name of the author.
+  string author = 3;
+}

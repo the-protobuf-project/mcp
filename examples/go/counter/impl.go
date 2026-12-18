@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	mcppb "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1"
 	"github.com/the-protobuf-project/mcp/examples/proto/generated/go/counter/counterpbv1"
+	"github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1"
 	"github.com/the-protobuf-project/runtime-go/agents/mcp"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
@@ -47,7 +47,7 @@ func (s *counterServer) StreamCount(req *counterpbv1.StreamCountRequest, stream 
 			progress := float64(i + 1)
 			chunk := &counterpbv1.StreamCountResponse{
 				Payload: &counterpbv1.StreamCountResponse_Progress{
-					Progress: &mcppb.McpProgress{
+					Progress: &mcppbv1.McpProgress{
 						Progress: progress,
 						Total:    &total,
 						Message:  fmt.Sprintf("Counting... %d/%d", i, to),

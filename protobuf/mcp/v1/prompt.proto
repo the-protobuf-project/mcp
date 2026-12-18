@@ -4,25 +4,24 @@ package mcp.v1;
 
 import "mcp/v1/icon.proto";
 
-option go_package = "github.com/the-protobuf-project/mcp/protobuf/mcppb";
+option go_package = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1";
 option java_multiple_files = true;
 option java_outer_classname = "PromptProto";
 option java_package = "com.mcp.v1";
 
-// McpPrompt defines a reusable prompt template exposed at the service level.
+// McpPrompt defines a reusable prompt template, attached to an RPC with the
+// (mcp.v1.prompt) option.
 //
 // The arguments are defined as a proper proto message referenced by schema.
 // Field types, descriptions, required-ness, and enum values are all
 // derived from the referenced message's proto definition.
 //
 // Example:
-//   prompts: [
-//     {
-//       name: "summarize_todos"
-//       description: "Summarize all pending todo items for a user"
-//       schema: "todo.v1.SummarizeTodosArgs"
-//     }
-//   ]
+//   option (mcp.v1.prompt) = {
+//     id: "summarize_todos"
+//     description: "Summarize all pending todo items for a user"
+//     schema: "todo.v1.SummarizeTodosArgs"
+//   };
 message McpPrompt {
   // Unique prompt identifier (e.g. "summarize_todos"). Only set when overriding.
   optional string id = 1;
@@ -59,6 +58,7 @@ message McpToolOptions {
   // Each is optional because absent means "unknown", which a client must treat
   // as the unsafe answer. A default of false would assert something stronger
   // than the schema knows.
+  //
   // The tool does not modify its environment. Typical of Get, List and Search.
   optional bool read_only = 4;
 

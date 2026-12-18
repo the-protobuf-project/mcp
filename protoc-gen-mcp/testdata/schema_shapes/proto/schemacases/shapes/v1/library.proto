@@ -1,0 +1,243 @@
+syntax = "proto3";
+
+// schemacases.shapes.v1 is a test API for protoc-gen-mcp: the shapes a tool schema takes: recursion, shared messages and enums, oneofs, maps, well-known types and (mcp.v1.field).
+package schemacases.shapes.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "mcp/v1/annotations.proto";
+
+option go_package = "example.com/schemacases/shapes/v1;shapesv1";
+option java_multiple_files = true;
+option java_outer_classname = "LibraryProto";
+option java_package = "com.schemacases.shapes.v1";
+
+// Serves the shelves of a library.
+service LibraryService {
+  option (google.api.default_host) = "library.example.com";
+
+  // Gets a shelf. The shelf must exist.
+  rpc GetShelf(GetShelfRequest) returns (Shelf) {
+    option (google.api.http) = {get: "/v1/{name=shelves/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists the shelves of the library, ordered by name.
+  rpc ListShelves(ListShelvesRequest) returns (ListShelvesResponse) {
+    option (google.api.http) = {get: "/v1/shelves"};
+  }
+}
+
+// A shelf of books.
+message Shelf {
+  option (google.api.resource) = {
+    type: "library.example.com/Shelf"
+    pattern: "shelves/{shelf}"
+    singular: "shelf"
+    plural: "shelves"
+  };
+
+  // The resource name of the shelf. Format: shelves/{shelf}.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The tree of categories the shelf files its books under.
+  Category root_category = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // The first half of a pair that refers to each other.
+  Ping ping = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Where the shelf stands now.
+  Address current_address = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Where the shelf stood before.
+  Address previous_address = 5 [(google.api.field_behavior) = OPTIONAL];
+
+  // The material of the shelf's frame.
+  Material frame_material = 6 [(google.api.field_behavior) = OPTIONAL];
+
+  // The material of the shelf's boards.
+  Material board_material = 7 [(google.api.field_behavior) = OPTIONAL];
+
+  // The colour of the shelf. Few values, so it is written where it is used.
+  Colour colour = 8 [(google.api.field_behavior) = OPTIONAL];
+
+  // How the shelf is lit.
+  oneof lighting {
+    // The shelf has a lamp of this many watts.
+    int32 lamp_watts = 9;
+
+    // The shelf is lit by this window.
+    string window = 10;
+  }
+
+  // Who looks after the shelf.
+  oneof keeper {
+    // The keeper's email address.
+    string keeper_email = 11;
+
+    // The keeper's phone number.
+    string keeper_phone = 12;
+  }
+
+  // Labels of the shelf, by language code.
+  map<string, string> labels = 13 [(google.api.field_behavior) = OPTIONAL];
+
+  // Addresses of the shelf's copies, by number.
+  map<int64, Address> copies = 14 [(google.api.field_behavior) = OPTIONAL];
+
+  // Which slots are taken, by whether they are on top.
+  map<bool, int32> slots_taken = 15 [(google.api.field_behavior) = OPTIONAL];
+
+  // The heights of the rows, in centimetres.
+  repeated int32 row_heights = 16 [(google.api.field_behavior) = OPTIONAL];
+
+  // A photo of the shelf.
+  bytes photo = 17 [(google.api.field_behavior) = OPTIONAL];
+
+  // When the shelf was made. Set by the service.
+  google.protobuf.Timestamp create_time = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // How long a book may stay out.
+  google.protobuf.Duration loan_period = 19 [(google.api.field_behavior) = OPTIONAL];
+
+  // Free-form notes.
+  google.protobuf.Struct notes = 20 [(google.api.field_behavior) = OPTIONAL];
+
+  // A value of any JSON type.
+  google.protobuf.Value extra = 21 [(google.api.field_behavior) = OPTIONAL];
+
+  // A list of values of any JSON type.
+  google.protobuf.ListValue tags = 22 [(google.api.field_behavior) = OPTIONAL];
+
+  // The fields of the shelf to show.
+  google.protobuf.FieldMask view_mask = 23 [(google.api.field_behavior) = OPTIONAL];
+
+  // The weight the shelf holds, in kilograms, when known.
+  google.protobuf.DoubleValue max_load = 24 [(google.api.field_behavior) = OPTIONAL];
+
+  // The number of books the shelf has ever held, when known.
+  google.protobuf.Int64Value books_ever = 25 [(google.api.field_behavior) = OPTIONAL];
+
+  // The nickname of the shelf, when it has one.
+  google.protobuf.StringValue nickname = 26 [(google.api.field_behavior) = OPTIONAL];
+
+  // Whether the shelf is locked, when known.
+  google.protobuf.BoolValue locked = 27 [(google.api.field_behavior) = OPTIONAL];
+
+  // The comment of this field is replaced by its (mcp.v1.field).
+  string catalogue_url = 28 [
+    (google.api.field_behavior) = OPTIONAL,
+    (mcp.v1.field) = {
+      description: "The URL of the shelf's catalogue."
+      examples: ["https://example.com/shelves/1"]
+      format: MCP_FIELD_FORMAT_URI
+    }
+  ];
+
+  // The shelf's old code. Use name.
+  string legacy_code = 29 [
+    (google.api.field_behavior) = OPTIONAL,
+    (mcp.v1.field) = {deprecated: true}
+  ];
+
+  // The shelf's serial number, which JSON carries as a number.
+  int64 serial = 30 [
+    (google.api.field_behavior) = OPTIONAL,
+    (mcp.v1.field) = {type: MCP_FIELD_TYPE_INTEGER}
+  ];
+}
+
+// The request message for LibraryService.GetShelf.
+message GetShelfRequest {
+  // The name of the shelf to get. Format: shelves/{shelf}.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "library.example.com/Shelf"}
+  ];
+}
+
+// The request message for LibraryService.ListShelves.
+message ListShelvesRequest {
+  // The maximum number of shelves to return. The service may return fewer.
+  // If unspecified, at most 50 shelves are returned; the maximum is 1000.
+  int32 page_size = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // A page token, received from a previous ListShelves call. Provide it to
+  // get the next page.
+  string page_token = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The response message for LibraryService.ListShelves.
+message ListShelvesResponse {
+  // The shelves, ordered by name.
+  repeated Shelf shelves = 1;
+
+  // A token to get the next page. Empty when there are no more pages.
+  string next_page_token = 2;
+}
+
+// A category of books. Categories form a tree.
+message Category {
+  // The title of the category.
+  string title = 1;
+
+  // The categories under this one.
+  repeated Category children = 2;
+}
+
+// One half of a pair that refers to each other.
+message Ping {
+  // The other half.
+  Pong pong = 1;
+}
+
+// The other half of a pair that refers to each other.
+message Pong {
+  // The first half again.
+  Ping ping = 1;
+}
+
+// A postal address.
+message Address {
+  // The street and number.
+  string street = 1;
+
+  // The city.
+  string city = 2;
+}
+
+// What a shelf is made of.
+enum Material {
+  option (mcp.v1.enum) = {description: "The material of a part of a shelf."};
+
+  // The material is not known.
+  MATERIAL_UNSPECIFIED = 0;
+
+  // Oak wood.
+  MATERIAL_OAK_WOOD = 1 [(mcp.v1.enum_value) = {description: "Solid oak."}];
+
+  // Pine wood.
+  MATERIAL_PINE_WOOD = 2;
+
+  // Steel.
+  MATERIAL_STAINLESS_STEEL = 3;
+
+  // Glass.
+  MATERIAL_TEMPERED_GLASS = 4;
+}
+
+// The colour of a shelf.
+enum Colour {
+  // The colour is not known.
+  COLOUR_UNSPECIFIED = 0;
+
+  // Red.
+  COLOUR_RED = 1;
+}

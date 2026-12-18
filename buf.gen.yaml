@@ -4,13 +4,28 @@
 #
 # The input is the whole workspace so mcp/v1/*.proto resolves; `paths` narrows
 # what is emitted to the gallery itself. Go reaches the annotation types through
-# protobuf/mcppb and Rust's prost drops options entirely, so neither generates
+# protobuf/mcppbv1 and Rust's prost drops options entirely, so neither generates
 # the annotation types here.
 version: v2
 inputs:
   - directory: .
     paths:
       - examples/mime/proto/gallery
+# The Go types of mcp.v1 are protobuf/mcppbv1, the go_package of
+# protobuf/mcp/v1/*.proto. The override says so here too, so generated code
+# never imports the Buf SDK (buf.build/gen/go/the-protobuf-project/mcp/...),
+# which registers the same files (store#87). Only mcp/v1 is managed: managing
+# the gallery or googleapis would add buf's default options to their
+# descriptors.
+managed:
+  enabled: true
+  disable:
+    - path: gallery
+    - module: buf.build/googleapis/googleapis
+  override:
+    - file_option: go_package
+      path: mcp/v1
+      value: github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1
 plugins:
   # --- Go ---
   - local: protoc-gen-go

@@ -1,0 +1,27 @@
+// The authors of books, in proto2.
+syntax = "proto2";
+
+package example.library.v1;
+
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "AuthorProto";
+option java_package = "com.example.library.v1";
+
+// A person who writes books.
+message Author {
+  option (google.api.resource) = {
+    type: "library.example.com/Author"
+    pattern: "authors/{author}"
+    singular: "author"
+    plural: "authors"
+  };
+
+  // The resource name of the author, such as "authors/42".
+  optional string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The name to show for the author.
+  optional string display_name = 2;
+}

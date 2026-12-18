@@ -1,144 +1,177 @@
 <!-- markdownlint-disable MD041 -->
-<h1 align="center">MCP</h1>
-
 <p align="center">
-  <strong>One schema, every surface.</strong> mcp is a spec-first
-  <code>protoc</code> plugin that generates fully compliant Model Context Protocol
-  servers straight from your <code>.proto</code> files — for Go, Rust, and C++ —
-  so the definitions that already describe your APIs expose them to AI clients
-  too.
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mcp/icon-dark.svg">
+    <img src="docs/assets/mcp/icon-light.svg" alt="The Model Context Protocol logo" width="80" height="80">
+  </picture>
+  <br>
+  <sub>for the <a href="https://modelcontextprotocol.io/">Model Context Protocol</a></sub>
 </p>
 
+<h1 align="center">mcp</h1>
+
 <p align="center">
-  <strong>This release brings full support for protocol version <code>2026-07-28</code>.</strong>
+  Generates Model Context Protocol (MCP) servers from your <code>.proto</code> files, in Go, Rust and C++.<br>
+  The schema that describes your gRPC API also describes it to AI agents.
 </p>
 
 <p align="center">
   <a href="https://github.com/the-protobuf-project/mcp/actions/workflows/ci.yaml"><img src="https://github.com/the-protobuf-project/mcp/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
   <a href="https://github.com/the-protobuf-project/mcp/actions/workflows/release.yaml"><img src="https://github.com/the-protobuf-project/mcp/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
+  <a href="https://pkg.go.dev/github.com/the-protobuf-project/mcp/v2"><img src="https://pkg.go.dev/badge/github.com/the-protobuf-project/mcp/v2.svg" alt="Go Reference"></a>
   <a href="https://modelcontextprotocol.io/specification"><img src="https://img.shields.io/badge/MCP%20spec-2026--07--28-6E56CF" alt="MCP spec 2026-07-28"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
-  <a href="https://pkg.go.dev/github.com/the-protobuf-project/mcp"><img src="https://pkg.go.dev/badge/github.com/the-protobuf-project/mcp.svg" alt="Go Reference"></a>
   <a href="https://buf.build/the-protobuf-project/mcp"><img src="https://img.shields.io/badge/BSR-the--protobuf--project%2Fmcp-blue" alt="Buf Schema Registry"></a>
-  <img src="https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white" alt="Go">
-  <img src="https://img.shields.io/badge/Rust-1.93%2B-000000?logo=rust&logoColor=white" alt="Rust">
-  <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white" alt="C++">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.27+">
+  <img src="https://img.shields.io/badge/Rust-1.93%2B-000000?logo=rust&logoColor=white" alt="Rust 1.93+">
+  <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white" alt="C++17">
 </p>
 
-## Overview
+> **Status: v2.0.1 is prepared and not yet released.** The Go, Rust and C++
+> outputs, the `mcp.v1` options and the Bazel module are tested on this branch.
+> The release waits for one thing: the editions features in
+> [`protobuf/mcp/v1/features.proto`](protobuf/mcp/v1/features.proto) use the
+> provisional extension number 9995, and the release workflow refuses to run
+> until a registered number replaces it. Until the `v2.0.1` tag exists, the
+> `@v2.0.1`, Homebrew and `tpp_mcp` commands below do not resolve; build from a
+> checkout instead. The latest release is v1.10.0 (module
+> `github.com/the-protobuf-project/mcp`, plugin in `plugin/`), which this README
+> no longer describes.
 
-Annotate your `.proto` files with MCP options and `protoc-gen-mcp` generates a
-[Model Context Protocol](https://modelcontextprotocol.io/) server for each
-service — no hand-written glue, and no second schema to keep in sync.
+mcp is part of [The Protobuf Project](https://github.com/the-protobuf-project),
+in the Agents pillar. You annotate your gRPC services with `mcp.v1` options,
+and its plugin, `protoc-gen-mcp`, generates a Model Context Protocol server for
+each service: no hand-written glue, and no second schema to keep in sync. The
+plugin is a [kiln](https://github.com/the-protobuf-project/kiln) plugin: kiln
+compiles the protos once into an API graph with typed facts, and the plugin
+reads that graph. The Go runtime that the generated Go code links against
+lives in [runtime-go](https://github.com/the-protobuf-project/runtime-go).
+
+<p align="center">
+  <img src="docs/assets/pipeline.svg" alt="A .proto with mcp.v1 options goes through kiln or protoc into protoc-gen-mcp, which writes Go, Rust and C++ MCP servers for MCP clients." width="900">
+</p>
+
+A `.proto` file with `mcp.v1` options and features goes in. Either kiln
+(`kiln --emit=mcp`) or `protoc` and `buf generate` run `protoc-gen-mcp`, which
+reads kiln's API graph (IR) and facts. Under `protoc` and `buf` the plugin runs
+kiln itself to get them. Out come MCP servers: `*.pb.mcp.go` for Go,
+`*.mcp.rs` for Rust, and `*.mcp.h` and `*.mcp.cc` with a Rust bridge for C++.
+Any MCP client (an agent, the MCP Inspector, an IDE) can then call them.
+
+## Contents
+
+- [Why](#why)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [How it works](#how-it-works)
+- [Features](#features)
+- [MCP annotations](#mcp-annotations)
+- [Editions features](#editions-features)
+- [Plugin options](#plugin-options)
+- [Generated code](#generated-code)
+- [Transport configuration](#transport-configuration)
+- [Examples](#examples)
+- [Testing with MCP Inspector](#testing-with-mcp-inspector)
+- [Repository layout](#repository-layout)
+- [Status](#status)
+- [License](#license)
+
+## Why
+
+| Today | With mcp |
+| --- | --- |
+| An MCP server is written by hand next to the gRPC service it wraps. | The server is generated from the service you already have, and delegates to your implementation: in-process, or forwarded to a remote gRPC server. |
+| Each tool's input schema is a second copy of a message, kept in sync by hand. | Each tool's JSON Schema comes from the request message, its `buf.validate` rules and `google.api.field_behavior`. |
+| Prompts, resources and confirmation dialogs live in server code. | They are declared in the proto: `(mcp.v1.prompt)`, `google.api.resource`, `(mcp.v1.elicitation)`. |
+| Each language needs its own server. | One proto gives Go, Rust and C++ servers with the same tools, which [`examples/conformance`](examples/conformance) checks with a real MCP client. |
 
 The definitions you already maintain become:
 
-- **Tools** → callable functions for agents
-- **Prompts** → structured interaction templates
-- **Resources** → retrievable context/data
-- **Elicitation** → dynamic input flows
-- **Progress** → incremental updates for long-running calls
+| MCP concept | What it is for agents | Comes from |
+| --- | --- | --- |
+| Tools | Functions an agent can call | Each unary RPC, or only those marked `(mcp.v1.tool)` |
+| Prompts | Structured interaction templates | `(mcp.v1.prompt)` |
+| Resources | Context and data to read | `google.api.resource`, or `(mcp.v1.service).resources` |
+| Elicitation | Input asked of the user before a call | `(mcp.v1.elicitation)` |
+| Progress | Updates from long-running calls | Server streaming with `mcp.v1.McpProgress` |
 
 The generated server implements the
 [MCP specification](https://modelcontextprotocol.io/specification) at protocol
-version `2026-07-28` and delegates to your service implementation — in-process,
-or forwarded to a remote gRPC server. Your API stays strongly typed, and the
-proto remains the single source of truth.
-
-Generated code builds on the official MCP SDKs — Go `go-sdk` v1.7+ and Rust
-`rmcp` 3.1+ (which also backs the C++ bridge).
-
-This repository ships the plugin and the annotation `.proto` files. The Go
-runtime the generated code links against lives in
-[runtime-go](https://github.com/the-protobuf-project/runtime-go).
-
-Open-sourced by **The Protobuf Project**.
-
-## Features
-
-- **Multi-language** — Generate MCP server code for Go, Rust, and C++ from a single `.proto` file
-- **Editions** — Accepts `proto2`, `proto3` and editions `2023`/`2024` files
-- **Tools** — Every unary RPC becomes an MCP tool with a JSON Schema derived from the protobuf request message, or only the annotated ones with `tools=annotated`
-- **Prompts** — Attach prompt templates to RPCs with schema-validated arguments via `(mcp.v1.prompt)`
-- **Field descriptions** — Add `(mcp.v1.field) = { description: "..." }` to message fields for schema descriptions
-- **Enum descriptions** — Add `(mcp.v1.enum)` and `(mcp.v1.enum_value)` for enum-level and per-value descriptions in the schema
-- **Progress** — Use gRPC server streaming with `mcp.v1.McpProgress` for MCP progress notifications on long-running tools
-- **Resources** — Auto-detect MCP resources from `google.api.resource` annotations
-- **Elicitation** — Generate confirmation dialogs before tool execution via `(mcp.v1.elicitation)`
-- **Transports** — stdio, SSE, and streamable-http — run multiple concurrently in a single process
-- **gRPC forwarding** — Forward MCP tool calls to a remote gRPC server instead of an in-process impl (Go)
-- **Published Protos** — Import the MCP annotations from [`buf.build/the-protobuf-project/mcp`](https://buf.build/the-protobuf-project/mcp) and generate the types in your own client
-
-| Language   | Generated File                     | Example                              |
-|------------|------------------------------------|--------------------------------------|
-| **Go**     | `*_service.pb.mcp.go` + one `mcp_shared.pb.mcp.go` per package | [`examples/go`](examples/go)         |
-| **Rust**   | `*_service.mcp.rs`                 | [`examples/rust`](examples/rust)     |
-| **C++**    | `*_service.mcp.h/cc` + Rust bridge | [`examples/cpp`](examples/cpp)       |
-
-## Architecture
-
-```mermaid
-graph LR
-    Proto[".proto + MCP annotations"] -->|buf generate| GenGo["Go MCP stubs"]
-    Proto -->|buf generate| GenRs["Rust MCP stubs"]
-    Proto -->|buf generate| GenCpp["C++ MCP bridge"]
-    GenGo --> GoSrv["Go Server"]
-    GenRs --> RsSrv["Rust Server"]
-    GenCpp --> CppSrv["C++ Server"]
-    GoSrv -->|stdio / SSE / streamable-http| Client["MCP Client / LLM"]
-    RsSrv -->|stdio / SSE / streamable-http| Client
-    CppSrv -->|stdio / streamable-http| Client
-```
-
-## How It Works
-
-```mermaid
-sequenceDiagram
-    participant LLM as LLM / MCP Client
-    participant MCP as MCP Server (generated)
-    participant gRPC as gRPC Service (your impl)
-
-    LLM->>MCP: tools/list
-    MCP-->>LLM: [{name, description, inputSchema}, ...]
-    LLM->>MCP: tools/call (tool_name, args)
-    Note over MCP: elicitation (if configured)
-    MCP->>gRPC: RPC method(request)
-    gRPC-->>MCP: response
-    MCP-->>LLM: tool result (JSON)
-```
-
-1. **Annotate** your `.proto` services with MCP options (tools, prompts, resources, elicitation).
-2. **Generate** MCP server code with `buf generate` using `protoc-gen-mcp`.
-3. **Implement** your gRPC service logic as usual.
-4. **Serve** — the generated code starts an MCP server on your chosen transport(s).
-5. **Connect** — MCP clients (Claude Desktop, MCP Inspector, custom LLM agents) discover and invoke your tools.
+version `2026-07-28`. It builds on the official MCP SDKs: Go `go-sdk` v1.7 or
+newer, and Rust `rmcp` 3.1 or newer, which also backs the C++ bridge.
 
 ## Install
 
-### Plugin
+### The plugin
 
-```bash
-go install github.com/the-protobuf-project/mcp/plugin/cmd/protoc-gen-mcp@latest
+| Channel | How |
+| --- | --- |
+| Go | `go install github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp@v2.0.1` |
+| Homebrew | `brew install the-protobuf-project/tap/protoc-gen-mcp` (a cask) |
+| Binaries | Linux, macOS and Windows archives on [GitHub Releases](https://github.com/the-protobuf-project/mcp/releases) |
+| Bazel | `bazel_dep(name = "tpp_mcp", version = "2.0.1")`, then `@tpp_mcp//protoc-gen-mcp` |
+| From a checkout | `go install ./protoc-gen-mcp` or `just install` |
+
+Every channel carries the same version. `go install` gives a binary named
+`protoc-gen-mcp`:
+
+```console
+$ go install ./protoc-gen-mcp
+$ protoc-gen-mcp --version
+protoc-gen-mcp v2.0.1
 ```
 
-Or download a binary from [GitHub Releases](https://github.com/the-protobuf-project/mcp/releases).
+The Bazel module `tpp_mcp` gives these targets:
 
-### MCP annotation types
+| Label | What it is |
+| --- | --- |
+| `@tpp_mcp//protoc-gen-mcp` | The plugin (`go_binary`) |
+| `@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto` | The `mcp.v1` options and features (`proto_library`) |
+| `@tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto` | Their Go code, package `mcppbv1` |
+| `@tpp_mcp//protobuf/mcp/v1:mcppbv1_descriptor_set` | Their descriptor set |
 
-The MCP annotation types (`mcp.*`) are needed at runtime so generated code can
-resolve its imports — just like `googleapis-common-protos` for Google API types.
+[`e2e/`](e2e) is a Bazel module that uses `tpp_mcp` the way a consumer would.
 
-They come from the published Buf module,
-[`buf.build/the-protobuf-project/mcp`](https://buf.build/the-protobuf-project/mcp),
-in every language — this repository ships the plugin and the `.proto` files, and
-generates no language bindings of its own.
+### kiln
 
-- **Go** — the registry builds them for you:
-  `go get buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go`.
-- **Other languages** — add the module as a dependency and generate the types in
-  your own client (see [Quick Start](#quick-start) below).
+`protoc-gen-mcp` reads kiln's API graph and facts, so it needs
+[kiln](https://github.com/the-protobuf-project/kiln). It is tested with kiln
+0.2.0.
 
-## Quick Start
+| How you run it | Where the graph and facts come from | kiln must be installed |
+| --- | --- | --- |
+| `kiln --emit=mcp=gen -C mcp.lang=go api/` | kiln sends them with the request | It is the runner |
+| `protoc --mcp_out=gen`, `buf generate` | The plugin runs kiln, found as `KILN` or on `PATH` | Yes |
+
+Under `protoc` and `buf` the plugin caches what kiln made, keyed by the
+request's files, the kiln program and `kiln.yaml`, so a run on the same files
+does not run kiln again. `KILN_PLUGIN_CACHE=off` turns the cache off, and
+`KILN_PLUGIN_CACHE=DIR` keeps it in `DIR`. See
+[protoc-gen-mcp/README.md](protoc-gen-mcp/README.md) for the details.
+
+### The mcp.v1 types
+
+Generated code imports the `mcp.v1` types, as it would
+`googleapis-common-protos` for Google API types.
+
+| Language | Where the types come from |
+| --- | --- |
+| Go | The package [`protobuf/mcppbv1`](protobuf/mcppbv1) in this repository: `go get github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1` |
+| Bazel | `@tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto` |
+| Other languages | The published Buf module [`buf.build/the-protobuf-project/mcp`](https://buf.build/the-protobuf-project/mcp): add it as a dependency and generate the types in your own build (see [Quick start](#quick-start)) |
+
+`mcppbv1` is protoc-gen-go output of every file in
+[`protobuf/mcp/v1`](protobuf/mcp/v1), `features.proto` included, and the
+`go_package` of each of them. **Do not use the Buf SDK Go package**
+(`buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1`). It
+registers the same files with protobuf-go, so a binary that links it next to
+`mcppbv1` panics at start. `protobuf/mcppbv1/link_test.go` fails if any binary
+in this repository links both. With buf managed mode, set the module's
+`go_package` to `mcppbv1` (shown in the Quick start); with `protoc`, pass one
+`--go_opt=Mmcp/v1/<file>.proto=github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1`
+per imported file. [protobuf/README.md](protobuf/README.md#go) explains why.
+
+## Quick start
 
 ### 1. Add the proto dependency
 
@@ -207,9 +240,18 @@ enum Priority {
 
 ### 3. Generate code
 
+With buf. The `managed` block points the Go code at `mcppbv1`, as
+[`examples/buf.gen.yaml`](examples/buf.gen.yaml) does:
+
 ```yaml
 # buf.gen.yaml
 version: v2
+managed:
+  enabled: true
+  override:
+    - file_option: go_package
+      module: buf.build/the-protobuf-project/mcp
+      value: github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1
 plugins:
   # --- Go ---
   - local: protoc-gen-go
@@ -236,6 +278,13 @@ plugins:
 buf generate
 ```
 
+Or with kiln, which compiles once and passes the graph to the plugin. Name
+the directory that holds `mcp/v1/*.proto` with `-I`, as you would for `protoc`:
+
+```bash
+kiln -I . -I path/to/mcp-protos --emit=mcp=generated/go -C mcp.lang=go todo
+```
+
 ### 4. Run with MCP Inspector
 
 ```bash
@@ -252,9 +301,65 @@ cd examples/cpp && make
 MCP_TRANSPORT=stdio npx @modelcontextprotocol/inspector -- ./server
 ```
 
-## MCP Annotations
+## How it works
 
-All annotations are imported from `mcp/v1/annotations.proto` ([BSR](https://buf.build/the-protobuf-project/mcp)).
+<p align="center">
+  <img src="docs/assets/calls.svg" alt="An MCP client lists and calls tools on the generated server, which may ask the user to confirm, then calls your service and returns its result." width="900">
+</p>
+
+| Step | From | To | What happens |
+| --- | --- | --- | --- |
+| 1 | MCP client | MCP server | `tools/list` |
+| 2 | MCP server | MCP client | Each tool's name, description and `inputSchema` |
+| 3 | MCP client | MCP server | `tools/call` with the tool's name and arguments |
+| 4 | MCP server | MCP client | `elicitation/create`, only when the RPC has `(mcp.v1.elicitation)` |
+| 5 | MCP client | MCP server | The user's answer |
+| 6 | MCP server | gRPC service | The RPC, with the request built from the arguments |
+| 7 | gRPC service | MCP server | The response |
+| 8 | MCP server | MCP client | The tool result, as JSON |
+
+The MCP server is the generated code; the gRPC service is your
+implementation, in the same process or behind a gRPC connection. To get there:
+
+1. **Annotate** your `.proto` services with MCP options (tools, prompts, resources, elicitation).
+2. **Generate** MCP server code with `protoc-gen-mcp`, under `buf generate`, `protoc` or kiln.
+3. **Implement** your gRPC service logic as usual.
+4. **Serve**: the generated code starts an MCP server on the transports you choose.
+5. **Connect**: MCP clients (Claude Desktop, MCP Inspector, your own agents) discover and call your tools.
+
+Inside the plugin, resources, fields and methods come from kiln's API graph
+(`kiln.ir.v1`), and the method class, read-only, required and reference
+answers come from kiln's facts (`kiln.facts.v1`), so the plugin does not derive
+them again. The [kiln plugin contract](https://github.com/the-protobuf-project/kiln/blob/main/docs/plugins.md)
+describes both.
+
+## Features
+
+| Feature | What it does |
+| --- | --- |
+| Multi-language | Generates MCP server code for Go, Rust and C++ from one `.proto` file |
+| Editions | Accepts `proto2`, `proto3` and editions `2023` and `2024`, and generates from each element's resolved features, not from the syntax keyword |
+| Codegen features | `features.(mcp.v1.codegen)` sets tool selection, output schemas, description length and enum listing per file, service, method, message, field or enum ([Editions features](#editions-features)) |
+| Tools | Every unary RPC becomes an MCP tool with a JSON Schema derived from its request message, or only the annotated ones with `tools=annotated` |
+| Prompts | Attaches prompt templates to RPCs, with schema-validated arguments, through `(mcp.v1.prompt)` |
+| Field descriptions | `(mcp.v1.field) = { description: "..." }` on a message field becomes its schema description |
+| Enum descriptions | `(mcp.v1.enum)` and `(mcp.v1.enum_value)` give enum-level and per-value descriptions in the schema |
+| Progress | gRPC server streaming with `mcp.v1.McpProgress` becomes MCP progress notifications on long-running tools |
+| Resources | MCP resources are detected from `google.api.resource` annotations |
+| Elicitation | Generates confirmation dialogs before a tool runs, through `(mcp.v1.elicitation)` |
+| Transports | stdio, SSE and streamable-http, several at once in one process |
+| gRPC forwarding | Forwards MCP tool calls to a remote gRPC server instead of an in-process implementation (Go) |
+| Published protos | The MCP annotations are on the BSR as [`buf.build/the-protobuf-project/mcp`](https://buf.build/the-protobuf-project/mcp) |
+
+| Language | Generated files | Example |
+| --- | --- | --- |
+| Go | `*_service.pb.mcp.go` and one `mcp_shared.pb.mcp.go` per package | [`examples/go`](examples/go) |
+| Rust | `*_service.mcp.rs` | [`examples/rust`](examples/rust) |
+| C++ | `*_service.mcp.h` and `*_service.mcp.cc`, and a Rust bridge crate in `rust/` | [`examples/cpp`](examples/cpp) |
+
+## MCP annotations
+
+All annotations are imported from `mcp/v1/annotations.proto` (in [`protobuf/mcp/v1`](protobuf/mcp/v1), and on the [BSR](https://buf.build/the-protobuf-project/mcp)). [protobuf/README.md](protobuf/README.md) lists every file and message.
 
 ### Service-level: `mcp.v1.service`
 
@@ -357,9 +462,9 @@ rpc Authenticate(AuthRequest) returns (AuthResponse) {
 }
 ```
 
-The mode is inferred when unset — form if `schema` is set, URL if `url` is set.
+When `mode` is unset it is inferred: form if `schema` is set, URL if `url` is set.
 
-Elicitation is supported in Go and Rust with graceful degradation — if the client doesn't support elicitation, the tool proceeds without confirmation. The C++ generator does not emit elicitation handlers.
+Elicitation is supported in Go and Rust. If the client does not support elicitation, the tool proceeds without confirmation, unless `required` is set. The C++ generator does not emit elicitation handlers.
 
 ### Field: `mcp.v1.field`
 
@@ -380,10 +485,12 @@ message User {
 }
 ```
 
-- **description** — Human-readable description (recommended for LLMs)
-- **examples** — Example values to guide LLMs (repeated)
-- **deprecated** — Mark the field as deprecated in the schema
-- **format** — JSON Schema format override (e.g. `uri`, `email`, `uuid`)
+| Field | What it sets |
+| --- | --- |
+| `description` | A human-readable description (recommended for LLMs) |
+| `examples` | Example values to guide LLMs (repeated) |
+| `deprecated` | Marks the field as deprecated in the schema |
+| `format` | Overrides the JSON Schema format (for example `uri`, `email`, `uuid`) |
 
 ### Enum: `mcp.v1.enum` and `mcp.v1.enum_value`
 
@@ -402,8 +509,11 @@ enum Priority {
 ```
 
 The schema includes:
-- **description** — Combined enum-level and per-value descriptions
-- **enumDescriptions** — Map of value name → description for structured access
+
+| Keyword | What it holds |
+| --- | --- |
+| `description` | The enum-level and per-value descriptions, combined |
+| `enumDescriptions` | A map from value name to description, for structured access |
 
 For enum fields, enum descriptions take precedence over `(mcp.v1.field)` description when both are present.
 
@@ -431,7 +541,7 @@ The plugin auto-generates tool handlers that send MCP `notifications/progress` f
 ### Resources
 
 Resources are auto-detected from `google.api.resource` annotations on proto
-messages — no additional MCP annotation is needed. They can also be declared
+messages, with no additional MCP annotation. They can also be declared
 explicitly on the service via `mcp.v1.service.resources`:
 
 ```protobuf
@@ -451,13 +561,13 @@ service TodoService {
 }
 ```
 
-Set `uri` for a fixed resource, or `pattern` for a URI template — the two are a
+Set `uri` for a fixed resource, or `pattern` for a URI template. The two are a
 oneof, so exactly one applies.
 
 ### Media types
 
-`mime_type` is the field that tells an MCP client how to present a resource —
-the same bytes are prose, a table, an image, or a download depending only on it:
+`mime_type` is the field that tells an MCP client how to present a resource.
+The same bytes are prose, a table, an image, or a download depending only on it:
 
 ```protobuf
 resources: [
@@ -469,7 +579,7 @@ resources: [
 ]
 ```
 
-It is a **free-form IANA media type string, not an enum** — the registry is
+It is a **free-form IANA media type string, not an enum**. The registry is
 open-ended and grows without this schema changing, per
 [AIP-143](https://google.aip.dev/143). Any registered type works, including ones
 nothing here enumerates.
@@ -481,40 +591,73 @@ The value also decides how a read returns content: `text/*` and
 media type, alongside the MCP App UI resource, resource icons with light/dark
 themes, and audience/priority annotations.
 
-## Project Structure
+## Editions features
 
-```text
-mcp/
-├── go.mod                     # Root Go module (plugin)
-├── go.work                    # Workspace (root + examples)
-├── MODULE.bazel               # Bazel module
-├── Justfile                   # Common dev tasks
-├── protobuf/                  # Publishable buf module (BSR)
-│   └── mcp/v1/                # MCP annotation .proto source files
-├── plugin/
-│   ├── cmd/protoc-gen-mcp/    # Plugin binary (go install target)
-│   └── generator/             # Code generation (Go, Rust, C++)
-│       └── templates/         # go.tpl, rust.tpl, cpp/*.tpl
-├── examples/                  # Separate Go module (replaces the root module)
-│   ├── proto/                 # TodoService + CounterService definitions
-│   ├── go/                    # Go examples (http, stdio, sse, grpc-gateway, counter)
-│   ├── rust/                  # Rust examples (http, stdio, sse)
-│   └── cpp/                   # C++ example (Make, gRPC + MCP via Rust bridge)
-└── .github/workflows/         # CI + release pipelines
+Settings that change how code is generated, and not what the API is, are
+editions features. [`mcp/v1/features.proto`](protobuf/mcp/v1/features.proto)
+extends `google.protobuf.FeatureSet` with `(mcp.v1.codegen)`, the way
+`protoc-gen-go` defines `pb.go`. Set a feature on a file, or on any element
+it targets; nested elements inherit it. A value set in the proto wins over the
+plugin parameter it replaces.
+
+```protobuf
+edition = "2023";
+
+package shop.v1;
+
+import "mcp/v1/annotations.proto";
+import "mcp/v1/features.proto";
+
+option features.(mcp.v1.codegen).tool_selection = TOOL_SELECTION_ANNOTATED;
+
+service ShopService {
+  rpc GetItem(GetItemRequest) returns (Item) {
+    option (mcp.v1.tool) = {};
+    option features.(mcp.v1.codegen).output_schema = OUTPUT_SCHEMA_OMITTED;
+  }
+
+  // Not marked with (mcp.v1.tool), so not a tool.
+  rpc PurgeItems(PurgeItemsRequest) returns (PurgeItemsResponse);
+}
 ```
 
-No language bindings are generated here: the annotation types come from the BSR
-module, and the Go runtime comes from
-[runtime-go](https://github.com/the-protobuf-project/runtime-go).
+Here `GetItem` is the only tool, and it declares no `outputSchema`; kiln and
+`protoc` generate the same code from it.
 
-## Plugin Options
+| Feature | Targets | Values | Replaces the parameter |
+| --- | --- | --- | --- |
+| `tool_selection` | file, service | `TOOL_SELECTION_ALL`, `TOOL_SELECTION_ANNOTATED` | `tools` |
+| `output_schema` | file, service, method | `OUTPUT_SCHEMA_DECLARED`, `OUTPUT_SCHEMA_OMITTED` | `output_schema` |
+| `description_style` | file, message, field | `DESCRIPTION_STYLE_FULL`, `DESCRIPTION_STYLE_FIRST_SENTENCE` | `short_descriptions` |
+| `enum_listing` | file, enum | `ENUM_LISTING_FULL`, `ENUM_LISTING_PATTERN` | `max_enum_values` (the threshold itself stays a parameter) |
+
+- Every edition defaults each feature to `UNSPECIFIED`, which leaves the
+  parameter in force. A file that sets no feature generates what it did before
+  features existed.
+- Features exist only in edition files. A `proto2` or `proto3` file cannot set
+  them and gets the defaults.
+- Only bool and enum features are possible, so `max_enum_values`,
+  `package_suffix` and `rust_license` stay plugin parameters.
+- The plugin also resolves the standard features of every element
+  (`field_presence`, `enum_type`, `repeated_field_encoding`, `utf8_validation`,
+  `message_encoding`, `json_format`, and edition 2024's `enforce_naming_style`
+  and symbol visibility) and generates from the resolved value. A
+  `LEGACY_REQUIRED` field, for example, is required in the schema.
+- The cases that prove each feature are `protoc-gen-mcp/testdata/feat_*` and
+  `std_*`. With Bazel, other modules use the features through
+  `@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto`.
+- The extension number, 9995, is provisional until it is registered with
+  protobuf. It is kept in one place, and the release waits for the change.
+
+## Plugin options
 
 | Option           | Values                        | Description                                              |
 |------------------|-------------------------------|----------------------------------------------------------|
-| `lang`           | `go`, `rust`, `cpp`           | Target language for generated code                       |
+| `lang`           | `go` (default), `rust`, `cpp`, `all` | Target language for generated code; `all` writes all three |
 | `module`         | Go module path                | Go module prefix for output path resolution              |
 | `package_suffix` | any string (Go only)          | Sub-package suffix for generated `.pb.mcp.go` files      |
 | `paths`          | `source_relative`             | Place output relative to the proto source (Rust)         |
+| `M`              | `Mfile.proto=import/path`     | Go import path of a proto file, as `protoc-gen-go` reads it |
 | `tools`          | `all` (default), `annotated`  | Which RPCs become tools: every eligible RPC, or only those with `(mcp.v1.tool)` |
 | `max_enum_values` | integer, default `0` (all)   | Enums with more values become a pattern on their common prefix, with examples |
 | `short_descriptions` | `true`, default `false`   | Below the request and the messages it holds, a field description keeps its first sentence |
@@ -536,18 +679,18 @@ not choose its license. Any SPDX expression is accepted (`MIT OR Apache-2.0`),
 but not quotes, backslashes or newlines, and, as with every plugin option, not
 commas. cargo checks the expression itself when the crate is published.
 
-## Generated Code
+## Generated code
 
 For each proto service, the plugin generates:
 
 | Feature             | Go                                                  | Rust                              | C++                              |
 | ------------------- | --------------------------------------------------- | --------------------------------- | -------------------------------- |
 | **Tools** (per RPC) | `s.AddTool(...)`                                    | `ServerHandler::call_tool()`      | `TodoServiceMcpImpl` (cxx FFI)   |
-| **Prompts**         | `s.AddPrompt(...)`                                  | `ServerHandler::get_prompt()`     | —                                |
-| **Resources**       | `s.AddResource(...)` / `s.AddResourceTemplate(...)` | `ServerHandler::list_resources()` | —                                |
-| **Elicitation**     | `mcp.RunElicitation(...)`                           | `peer.create_elicitation(...)`    | —                                |
+| **Prompts**         | `s.AddPrompt(...)`                                  | `ServerHandler::get_prompt()`     | Not generated                    |
+| **Resources**       | `s.AddResource(...)` / `s.AddResourceTemplate(...)` | `ServerHandler::list_resources()` | Not generated                    |
+| **Elicitation**     | `mcp.RunElicitation(...)`                           | `peer.create_elicitation(...)`    | Not generated                    |
 | **Serve function**  | `ServeTodoServiceMCP()`                             | `serve_todo_service_mcp()`        | `start_*_mcp_http` / `_stdio`    |
-| **gRPC forwarding** | `ForwardToTodoServiceMCPClient()`                   | —                                 | In-process (C++ gRPC server)     |
+| **gRPC forwarding** | `ForwardToTodoServiceMCPClient()`                   | Not generated                     | In-process (C++ gRPC server)     |
 | **Interface/trait** | `TodoServiceMCPServer`                              | `TodoServiceMcpServer` (trait)    | `TodoServiceMcpImpl` (C++ class) |
 
 ### JSON Schema derivation
@@ -562,14 +705,14 @@ The tool's `inputSchema` is derived from the protobuf request message:
   - enum: `const`, `in`, `not_in` narrow the listed values; bool: `const`
   - repeated: `min_items`, `max_items`, `unique`, and `items` rules on each element; map: `min_pairs`, `max_pairs` → `minProperties`, `maxProperties`
   - `IGNORE_IF_ZERO_VALUE` keeps the zero value valid through `anyOf`; `IGNORE_ALWAYS` drops the field's rules
-  - In an input schema, a message, repeated message or message map field with `IGNORE_ALWAYS` — typically the resource of an AIP-134 partial update — also drops everything beneath it: no `buf.validate` keywords and no `required`, not even from REQUIRED `field_behavior`. The field's own `required` is unchanged
+  - In an input schema, a message, repeated message or message map field with `IGNORE_ALWAYS` (typically the resource of an AIP-134 partial update) also drops everything beneath it: no `buf.validate` keywords and no `required`, not even from REQUIRED `field_behavior`. The field's own `required` is unchanged
   - CEL expressions, predefined rules, 64-bit integer bounds (JSON strings) and exclusive-outside ranges (`gt` > `lt`) are left to server-side validation
   - OpenAI-compatible schemas keep only the strict Structured Outputs subset: `const` becomes a one-value `enum`; `minLength`, `maxLength`, `uniqueItems` and unsupported formats are dropped; `IGNORE_IF_ZERO_VALUE` fields stay unconstrained
 - Well-known types (Timestamp, Duration, FieldMask, Struct, Any, wrappers) → appropriate JSON Schema
 - Protobuf `oneof` → JSON Schema `oneOf`/`anyOf`
 - Enums → JSON Schema `enum` with string values; `(mcp.v1.enum)` / `(mcp.v1.enum_value)` → `description` and `enumDescriptions`
 
-## Transport Configuration
+## Transport configuration
 
 ### Supported transports
 
@@ -601,7 +744,7 @@ MCP_TRANSPORT=stdio,streamable-http cargo run --bin http
 
 The Go runtime that generated code links against lives in
 [runtime-go](https://github.com/the-protobuf-project/runtime-go); this repository
-ships the plugin and the annotations only.
+ships the plugin, the annotations and their Go package (`mcppbv1`).
 
 ```sh
 go get github.com/the-protobuf-project/runtime-go/agents
@@ -665,6 +808,13 @@ The [`examples/`](examples/) directory contains **TodoService** (CRUD, prompts, 
 | Rust     | [`examples/rust/`](examples/rust)     | http, stdio, sse               | `cargo check`                           |
 | C++      | [`examples/cpp/`](examples/cpp)       | streamable-http, stdio         | `make`                                  |
 
+Two more examples cover the whole surface:
+
+| Example | What it shows |
+|---------|---------------|
+| [`examples/mime/`](examples/mime) | A gallery serving one resource per media type, an MCP App UI resource, resource icons with light and dark themes, and audience and priority annotations (Go and Rust) |
+| [`examples/conformance/`](examples/conformance) | One MCP client that drives every example server over a real transport and checks the same tools in Go, Rust and C++ |
+
 See each language's README for detailed setup and run instructions.
 
 ## Testing with MCP Inspector
@@ -684,6 +834,59 @@ For long-running tools with progress, increase the Inspector's max total timeout
 MCP_REQUEST_MAX_TOTAL_TIMEOUT=300000 npx @modelcontextprotocol/inspector
 ```
 
+## Repository layout
+
+| Path | Its job |
+| --- | --- |
+| `go.mod` | The root Go module, `github.com/the-protobuf-project/mcp/v2`. It retracts v2.0.0, which was published with the wrong module path |
+| `go.work` | The workspace: the root module and `examples` |
+| `MODULE.bazel` | The Bazel module `tpp_mcp` |
+| `Justfile` | Common tasks: `just build`, `just install`, `just test-plugin`, `just generate` |
+| [`protobuf/mcp/v1/`](protobuf/mcp/v1) | The `mcp.v1` options and `features.proto`, published as `buf.build/the-protobuf-project/mcp` |
+| [`protobuf/mcppbv1/`](protobuf/mcppbv1) | The Go package of `mcp.v1` (protoc-gen-go output, `go generate`) and the test that no binary links it with the Buf SDK |
+| [`protoc-gen-mcp/`](protoc-gen-mcp) | The plugin, a kiln plugin and the `go install` target |
+| `protoc-gen-mcp/templates/` | The layout of the generated Go, Rust and C++ files |
+| `protoc-gen-mcp/testdata/` | Test cases and their golden output (`kiln plugin test`) |
+| `protoc-gen-mcp/bazel/` | Bazel rules for the plugin's tests, and the kiln binary they pin |
+| [`e2e/`](e2e) | A Bazel module that uses `tpp_mcp` as a consumer would |
+| [`examples/`](examples) | A separate Go module: TodoService and CounterService in Go, Rust and C++, the `mime` gallery and the conformance suite |
+| `docs/assets/` | The README's diagrams, each with its `.diagram.ts` source, and the Model Context Protocol icon (`mcp/`) |
+| `scripts/` | `set-version.ts`, which stamps the release version |
+| `.bcr/` | The Bazel Central Registry templates of `tpp_mcp` |
+| `.github/workflows/` | CI, and the release on `v*` tags |
+
+### Development
+
+```bash
+go test ./...                              # the plugin, its cases and errors, and mcppbv1
+(cd protoc-gen-mcp && kiln plugin test)    # every case under kiln and as protoc runs it
+bazel test //...                           # the same cases under Bazel
+node docs/assets/kit/render.ts docs/assets # redraw the diagrams from their sources
+```
+
+The diagrams are drawn with The Protobuf Project's diagram kit
+([`docs/assets/kit/`](docs/assets/kit)). Change a diagram by editing its
+`.diagram.ts` source; CI runs the same command with `--check` and fails when
+an SVG is not what its source makes.
+
+## Status
+
+| Area | Status |
+| --- | --- |
+| Go, Rust and C++ output | Tested: golden cases, `go test`, `cargo test`, `make`, and the MCP conformance suite for each language |
+| C++ | Tools only: no prompts, resources or elicitation (see [Generated code](#generated-code)) |
+| proto2, proto3, editions 2023 and 2024 | Tested, one case per standard feature |
+| `(mcp.v1.codegen)` features | Work under kiln, `protoc` and Bazel (tested). The extension number 9995 is provisional |
+| v2.0.1 | Prepared, not tagged. The release workflow stops while the extension number is 9995 |
+| Release channels | One release on a `v*` tag publishes the Go module, the binaries, the Homebrew cask, the BSR label and `tpp_mcp` at one version |
+| Bazel Central Registry | `tpp_mcp` is not published yet. It also waits for `tpp_kiln.abi` 0.2.0 in the registry |
+| v2.0.0 | Retracted: it was published with the wrong module path |
+
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+Licensed under the [Apache License, Version 2.0](LICENSE). See also [NOTICE](NOTICE).
+
+Model Context Protocol and its logo are trademarks of Model Context Protocol, a
+Series of LF Projects, LLC. This project is not affiliated with or endorsed by
+it. The logo files and their origin are in
+[`docs/assets/mcp/`](docs/assets/mcp/SOURCE.md).

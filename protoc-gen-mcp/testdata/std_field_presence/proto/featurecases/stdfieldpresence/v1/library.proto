@@ -1,0 +1,89 @@
+edition = "2023";
+
+// featurecases.stdfieldpresence.v1 is a test API for protoc-gen-mcp: field_presence, set to IMPLICIT for the file and back to EXPLICIT and to LEGACY_REQUIRED on fields.
+package featurecases.stdfieldpresence.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "example.com/featurecases/stdfieldpresence/v1;stdfieldpresencev1";
+option java_multiple_files = true;
+option java_outer_classname = "LibraryProto";
+option java_package = "com.featurecases.stdfieldpresence.v1";
+
+// Serves the shelves of a library.
+service LibraryService {
+  option (google.api.default_host) = "library.example.com";
+
+  // Gets a shelf. The shelf must exist.
+  rpc GetShelf(GetShelfRequest) returns (Shelf) {
+    option (google.api.http) = {get: "/v1/{name=shelves/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists the shelves of the library, ordered by name.
+  rpc ListShelves(ListShelvesRequest) returns (ListShelvesResponse) {
+    option (google.api.http) = {get: "/v1/shelves"};
+  }
+}
+
+// A shelf of books.
+message Shelf {
+  option (google.api.resource) = {
+    type: "library.example.com/Shelf"
+    pattern: "shelves/{shelf}"
+    singular: "shelf"
+    plural: "shelves"
+  };
+
+  // The resource name of the shelf. Format: shelves/{shelf}.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The genre of the books on the shelf. Implicit presence: empty is unset.
+  string genre = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // The number of books on the shelf. Explicit presence: zero is a value.
+  int32 book_count = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    features.field_presence = EXPLICIT
+  ];
+
+  // The revision of the shelf. The protobuf runtimes refuse a shelf without
+  // it.
+  int64 revision = 4 [
+    (google.api.field_behavior) = OPTIONAL,
+    features.field_presence = LEGACY_REQUIRED
+  ];
+}
+
+// The request message for LibraryService.GetShelf.
+message GetShelfRequest {
+  // The name of the shelf to get. Format: shelves/{shelf}.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "library.example.com/Shelf"}
+  ];
+}
+
+// The request message for LibraryService.ListShelves.
+message ListShelvesRequest {
+  // The maximum number of shelves to return. The service may return fewer.
+  // If unspecified, at most 50 shelves are returned; the maximum is 1000.
+  int32 page_size = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // A page token, received from a previous ListShelves call. Provide it to
+  // get the next page.
+  string page_token = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The response message for LibraryService.ListShelves.
+message ListShelvesResponse {
+  // The shelves, ordered by name.
+  repeated Shelf shelves = 1;
+
+  // A token to get the next page. Empty when there are no more pages.
+  string next_page_token = 2;
+}

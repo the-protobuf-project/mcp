@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package counter.v1;
+
+import "google/api/field_behavior.proto";
+import "mcp/v1/annotations.proto";
+
+option go_package = "github.com/the-protobuf-project/mcp/examples/proto/generated/go/counter/counterpbv1;counterpbv1";
+option java_multiple_files = true;
+option java_outer_classname = "CounterProto";
+option java_package = "com.counter.v1";
+
+// Request for CounterService.StreamCount: count from 0 up to a target number.
+message StreamCountRequest {
+  // The number to count up to (e.g. 10). Named `target` rather than `to`
+  // because AIP-140 reserves prepositions for relationships between
+  // resources, not for the value a field carries.
+  int32 target = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (mcp.v1.field) = {
+      description: "Count from 0 up to this number. Progress updates are sent each step."
+      examples: "5"
+      examples: "10"
+    }
+  ];
+}
+
+// Response containing the final count.
+message CountResponse {
+  // The final count value.
+  int32 count = 1;
+}

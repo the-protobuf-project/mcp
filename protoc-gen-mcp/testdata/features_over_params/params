@@ -1,0 +1,1 @@
+lang=go,paths=source_relative,tools=annotated,output_schema=false,short_descriptions=true,max_enum_values=1

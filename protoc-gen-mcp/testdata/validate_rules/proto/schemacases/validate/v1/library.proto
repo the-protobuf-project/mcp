@@ -1,0 +1,243 @@
+syntax = "proto3";
+
+// schemacases.validate.v1 is a test API for protoc-gen-mcp: buf.validate rules as JSON Schema keywords, and IGNORE_ALWAYS on the resource of an Update.
+package schemacases.validate.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+
+option go_package = "example.com/schemacases/validate/v1;validatev1";
+option java_multiple_files = true;
+option java_outer_classname = "LibraryProto";
+option java_package = "com.schemacases.validate.v1";
+
+// Serves the shelves of a library.
+service LibraryService {
+  option (google.api.default_host) = "library.example.com";
+
+  // Gets a shelf. The shelf must exist.
+  rpc GetShelf(GetShelfRequest) returns (Shelf) {
+    option (google.api.http) = {get: "/v1/{name=shelves/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists the shelves of the library, ordered by name.
+  rpc ListShelves(ListShelvesRequest) returns (ListShelvesResponse) {
+    option (google.api.http) = {get: "/v1/shelves"};
+  }
+
+  // Creates a shelf.
+  rpc CreateShelf(CreateShelfRequest) returns (Shelf) {
+    option (google.api.http) = {
+      post: "/v1/shelves"
+      body: "shelf"
+    };
+    option (google.api.method_signature) = "shelf,shelf_id";
+  }
+
+  // Updates a shelf. Only the fields of the mask change.
+  rpc UpdateShelf(UpdateShelfRequest) returns (Shelf) {
+    option (google.api.http) = {
+      patch: "/v1/{shelf.name=shelves/*}"
+      body: "shelf"
+    };
+    option (google.api.method_signature) = "shelf,update_mask";
+  }
+}
+
+// A shelf of books.
+message Shelf {
+  option (google.api.resource) = {
+    type: "library.example.com/Shelf"
+    pattern: "shelves/{shelf}"
+    singular: "shelf"
+    plural: "shelves"
+  };
+
+  // The resource name of the shelf. Format: shelves/{shelf}.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The title of the shelf.
+  string title = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string = {min_len: 1, max_len: 80, pattern: "^[A-Z]"}
+  ];
+
+  // The keeper's email address.
+  string keeper_email = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).string.email = true
+  ];
+
+  // The shelf's catalogue.
+  string catalogue_uri = 4 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).string.uri = true
+  ];
+
+  // The shelf's id in the old system.
+  string legacy_id = 5 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).string.uuid = true
+  ];
+
+  // The shelf's size.
+  string size = 6 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).string = {
+      in: ["small", "large"]
+    }
+  ];
+
+  // The shelf's two-letter code.
+  string code = 7 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).string.len = 2
+  ];
+
+  // The number of rows, from 1 to 12.
+  int32 rows = 8 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32 = {gt: 0, lte: 12}
+  ];
+
+  // The load the shelf holds, in kilograms, from 0 up to 500.
+  double max_load = 9 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).double = {gte: 0, lt: 500}
+  ];
+
+  // A temperature outside the band from -10 to 40 degrees, which JSON
+  // Schema keywords cannot state.
+  int32 alarm_temperature = 10 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32 = {gt: 40, lt: -10}
+  ];
+
+  // The shelf's tags, each at least 2 characters.
+  repeated string tags = 11 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).repeated = {
+      min_items: 1
+      max_items: 5
+      unique: true
+      items: {
+        string: {min_len: 2}
+      }
+    }
+  ];
+
+  // Labels of the shelf, by language code.
+  map<string, string> labels = 12 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).map = {min_pairs: 1, max_pairs: 3}
+  ];
+
+  // The side of the room the shelf stands on, but not the south.
+  Side side = 13 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).enum = {
+      defined_only: true
+      not_in: [2]
+    }
+  ];
+
+  // The side the shelf faces: north or east.
+  Side facing = 14 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).enum = {
+      in: [1, 3]
+    }
+  ];
+
+  // Whether the shelf is open. It always is.
+  bool open = 15 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).bool.const = true
+  ];
+
+  // The shelf's barcode, required by validation.
+  string barcode = 16 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).required = true
+  ];
+
+  // The shelf's room number, or empty.
+  string room = 17 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field) = {
+      ignore: IGNORE_IF_ZERO_VALUE
+      string: {pattern: "^R[0-9]+$"}
+    }
+  ];
+}
+
+// The request message for LibraryService.GetShelf.
+message GetShelfRequest {
+  // The name of the shelf to get. Format: shelves/{shelf}.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "library.example.com/Shelf"}
+  ];
+}
+
+// The request message for LibraryService.ListShelves.
+message ListShelvesRequest {
+  // The maximum number of shelves to return. The service may return fewer.
+  // If unspecified, at most 50 shelves are returned; the maximum is 1000.
+  int32 page_size = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // A page token, received from a previous ListShelves call. Provide it to
+  // get the next page.
+  string page_token = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The response message for LibraryService.ListShelves.
+message ListShelvesResponse {
+  // The shelves, ordered by name.
+  repeated Shelf shelves = 1;
+
+  // A token to get the next page. Empty when there are no more pages.
+  string next_page_token = 2;
+}
+
+// The request message for LibraryService.CreateShelf.
+message CreateShelfRequest {
+  // The shelf to create.
+  Shelf shelf = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // The id of the shelf, which becomes the last part of its name.
+  string shelf_id = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+// The request message for LibraryService.UpdateShelf.
+message UpdateShelfRequest {
+  // The shelf, with the fields of the mask set. Its own rules are not
+  // checked, so a partial shelf passes.
+  Shelf shelf = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).ignore = IGNORE_ALWAYS
+  ];
+
+  // The fields to change.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The side of a room.
+enum Side {
+  // The side is not known.
+  SIDE_UNSPECIFIED = 0;
+
+  // The north wall.
+  SIDE_NORTH = 1;
+
+  // The south wall.
+  SIDE_SOUTH = 2;
+
+  // The east wall.
+  SIDE_EAST = 3;
+}

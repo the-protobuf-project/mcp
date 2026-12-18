@@ -1,4 +1,4 @@
-go 1.26.4
+go 1.27.0
 
 // A workspace applies the union of its members' replace directives to every
 // module in it, so a filesystem replace in examples/go.mod also rewrites builds

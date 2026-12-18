@@ -2,12 +2,17 @@ syntax = "proto3";
 
 package mcp.v1;
 
-option go_package = "github.com/the-protobuf-project/mcp/protobuf/mcppb";
+option go_package = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1";
 option java_multiple_files = true;
 option java_outer_classname = "MimeTypeProto";
 option java_package = "com.mcp.v1";
 
 // MCPMimeType enumerates common MIME types for MCP resources.
+//
+// Nothing references it any more: McpResource.mime_type and McpIcon.mime_type
+// are strings, so they can carry any IANA media type (AIP-143). Prefer the
+// string. The enum is kept only because removing it from the published module
+// would be a breaking change.
 enum MCPMimeType {
   // Default; treated as application/json.
   MCP_MIME_TYPE_UNSPECIFIED = 0;

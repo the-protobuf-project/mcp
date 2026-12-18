@@ -1,0 +1,7 @@
+# actionlint configuration (https://github.com/rhysd/actionlint).
+self-hosted-runner:
+  # Blacksmith's hosted runners (https://www.blacksmith.sh), which the jobs
+  # in ci.yaml and release.yaml run on. actionlint knows only GitHub's own
+  # labels.
+  labels:
+    - blacksmith-4vcpu-ubuntu-2404
