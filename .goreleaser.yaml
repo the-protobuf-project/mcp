@@ -57,15 +57,15 @@ snapshot:
 changelog:
   disable: true
 
-# Homebrew cask, generated and committed to the tap on each release. The url +
-# sha256 for every platform are filled in automatically from the archives below.
-# Requires a HOMEBREW_TAP_GITHUB_TOKEN secret with push access to the tap repo.
+# Homebrew cask, generated on each release. The url + sha256 for every platform
+# are filled in automatically from the archives below. GoReleaser only writes
+# it to dist/homebrew; walle (the walle GitHub App) commits it to the tap in the
+# cask job of .github/workflows/release.yaml. No tap token is needed here.
 homebrew_casks:
   - name: protoc-gen-mcp
     repository:
       owner: the-protobuf-project
       name: homebrew-tap
-      token: '{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}'
     directory: Casks
     homepage: 'https://github.com/the-protobuf-project/mcp'
     description: 'kiln and protoc plugin generating MCP server code (Go, Rust, C++) from Protobuf + gRPC definitions'
@@ -73,6 +73,9 @@ homebrew_casks:
       - protoc-gen-mcp-archive
     binaries:
       - protoc-gen-mcp
+    # Only written to dist/homebrew; walle commits it once the release is
+    # published (the cask job in .github/workflows/release.yaml).
+    skip_upload: true
     # Under protoc and buf the plugin runs kiln to get the API graph and facts
     # (kiln >= 0.2.0; the tap's kiln cask tracks the latest release).
     dependencies:
