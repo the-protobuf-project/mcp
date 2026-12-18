@@ -9,10 +9,18 @@ name: Release
 #             provenance, attached to the release, and published to the Bazel
 #             Central Registry, attestations included, when a BCR_PUBLISH_TOKEN
 #             secret is set (see .bcr/)
-#   binaries  GoReleaser builds protoc-gen-mcp from ./protoc-gen-mcp, attaches
-#             the archives and checksums, and publishes the Homebrew cask to
-#             the-protobuf-project/homebrew-tap (.goreleaser.yaml)
-#   BSR       buf push of protobuf/ with the tag and main as labels
+#   binaries  GoReleaser builds protoc-gen-mcp from ./protoc-gen-mcp and
+#             attaches the archives and checksums (.goreleaser.yaml)
+#   Homebrew  walle commits Casks/protoc-gen-mcp.rb (which depends on the kiln
+#             cask) to the-protobuf-project/homebrew-tap once the release is
+#             published, with the walle GitHub App (WALLE_CLIENT_ID variable,
+#             WALLE_PRIVATE_KEY secret); no person's token is used
+#   BSR       buf push of protobuf/ to buf.build/the-protobuf-project/mcp,
+#             creating the module if it is missing, with the tag and main as
+#             labels and the commit as source; then buf sets the module's
+#             description, URL, visibility and default label. BUF_TOKEN is an
+#             org secret (selected repositories), the token of a BSR machine
+#             user, not a person
 #
 # Before tagging, stamp the version: node scripts/set-version.ts X.Y.Z (see
 # that file for the whole sequence). The verify job refuses a tag whose
@@ -185,13 +193,12 @@ jobs:
           if [[ "$PRERELEASE" == true ]]; then latest=false; fi
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest="$latest"
 
-  # GoReleaser builds the cross-platform binaries, archives and checksums,
+  # GoReleaser builds the cross-platform binaries, archives and checksums and
   # uploads them to the release finalize published (release.mode:
-  # keep-existing keeps its notes), and publishes the Homebrew cask to
-  # the-protobuf-project/homebrew-tap. After finalize, so the cask never
-  # points at the download URLs of a draft.
+  # keep-existing keeps its notes). The cask is only written here; the cask
+  # job commits it, so brew never points at a draft.
   goreleaser:
-    name: Binaries and Homebrew cask (GoReleaser)
+    name: Binaries and cask (GoReleaser)
     needs: finalize
     runs-on: blacksmith-4vcpu-ubuntu-2404
     permissions:
@@ -210,7 +217,41 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cask
+          path: dist/homebrew/Casks/protoc-gen-mcp.rb
+          if-no-files-found: error
+
+  # walle commits the cask to the-protobuf-project/homebrew-tap, as kiln's
+  # release does. A pre-release keeps the cask at the last full release.
+  cask:
+    name: Cask (walle)
+    needs: [verify, goreleaser]
+    if: ${{ !contains(needs.verify.outputs.version, '-') }}
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cask
+      - id: walle
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.WALLE_CLIENT_ID }}
+          private-key: ${{ secrets.WALLE_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: homebrew-tap
+      - name: Commit Casks/protoc-gen-mcp.rb
+        env:
+          GH_TOKEN: ${{ steps.walle.outputs.token }}
+        run: |
+          set -euo pipefail
+          path=Casks/protoc-gen-mcp.rb
+          repo="${GITHUB_REPOSITORY_OWNER}/homebrew-tap"
+          sha="$(gh api "repos/$repo/contents/$path" --jq .sha 2>/dev/null || true)"
+          args=(-f message="protoc-gen-mcp ${GITHUB_REF_NAME}" -f content="$(base64 -w0 protoc-gen-mcp.rb)")
+          [[ -n "$sha" ]] && args+=(-f sha="$sha")
+          gh api -X PUT "repos/$repo/contents/$path" "${args[@]}" --jq .commit.html_url
 
   # The mcp.v1 options and features to the Buf Schema Registry.
   #
@@ -222,13 +263,38 @@ jobs:
     name: Push protobuf/ to the BSR
     needs: finalize
     runs-on: blacksmith-4vcpu-ubuntu-2404
+    env:
+      MODULE: buf.build/the-protobuf-project/mcp
     steps:
+      - name: BUF_TOKEN is set
+        env:
+          BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
+        run: |
+          if [[ -z "$BUF_TOKEN" ]]; then
+            echo "::error::BUF_TOKEN is not set. Add it as an org secret of the-protobuf-project shared with this repository: the token of a BSR machine user that can create and push modules in the org."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: bufbuild/buf-setup-action@a47c93e0b1648d5651a065437926377d060baa99 # v1.50.0
         with:
+          version: 1.76.0
           github_token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Push proto module to BSR
+      # --create makes the module if it does not exist yet (public, default
+      # label main). --git-metadata labels the push with the tag and records
+      # the GitHub commit as its source. protobuf/README.md becomes the
+      # module's documentation.
+      - name: Push protobuf/ to the BSR
         env:
           BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
-          TAG: ${{ github.ref_name }}
-        run: cd protobuf && buf push --label "$TAG" --label main
+        working-directory: protobuf
+        run: buf push --create --create-visibility public --create-default-label main --git-metadata --label main
+      - name: Keep the module's settings in step
+        env:
+          BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
+        run: |
+          buf registry module settings update "$MODULE" \
+            --description "mcp.v1 options and editions features for protoc-gen-mcp: Model Context Protocol servers from gRPC services" \
+            --url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --visibility public \
+            --default-label-name main
+          buf registry module info "$MODULE" --format json
