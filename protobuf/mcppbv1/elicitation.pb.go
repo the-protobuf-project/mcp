@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/elicitation.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -225,9 +225,9 @@ const file_mcp_v1_elicitation_proto_rawDesc = "" +
 	"\x12MCPElicitationMode\x12$\n" +
 	" MCP_ELICITATION_MODE_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19MCP_ELICITATION_MODE_FORM\x10\x01\x12\x1c\n" +
-	"\x18MCP_ELICITATION_MODE_URL\x10\x02BW\n" +
+	"\x18MCP_ELICITATION_MODE_URL\x10\x02Ba\n" +
 	"\n" +
-	"com.mcp.v1B\x10ElicitationProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"com.mcp.v1B\x10ElicitationProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_elicitation_proto_rawDescOnce sync.Once

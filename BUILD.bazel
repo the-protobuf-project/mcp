@@ -1,8 +1,10 @@
 load("@gazelle//:def.bzl", "gazelle")
 
 # gazelle:prefix github.com/the-protobuf-project/mcp/v2
-# //protobuf/mcppb (aliases of the Buf SDK) and //protobuf/mcp/v1:mcppb_go_proto
-# (the Go code of the protos, for other modules) share an import path. Go code
-# in this module uses the aliases.
-# gazelle:resolve go github.com/the-protobuf-project/mcp/v2/protobuf/mcppb //protobuf/mcppb
+# Go package github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1 is
+# //protobuf/mcp/v1:mcppbv1_go_proto under Bazel. protobuf/mcppbv1 holds the
+# same package as checked-in protoc-gen-go output for the go tool, and its
+# link_test runs go list over the Go modules, so it is not a Bazel package.
+# gazelle:resolve go github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1 //protobuf/mcp/v1:mcppbv1_go_proto
+# gazelle:exclude protobuf/mcppbv1
 gazelle(name = "gazelle")

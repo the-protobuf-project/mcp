@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/service_options.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -96,9 +96,9 @@ const file_mcp_v1_service_options_proto_rawDesc = "" +
 	"\x03app\x18\x01 \x01(\v2\x0e.mcp.v1.McpAppR\x03app\x121\n" +
 	"\tresources\x18\x02 \x03(\v2\x13.mcp.v1.McpResourceR\tresources\x12/\n" +
 	"\x05cache\x18\x03 \x01(\v2\x14.mcp.v1.McpCacheHintH\x00R\x05cache\x88\x01\x01B\b\n" +
-	"\x06_cacheBZ\n" +
+	"\x06_cacheBd\n" +
 	"\n" +
-	"com.mcp.v1B\x13ServiceOptionsProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"com.mcp.v1B\x13ServiceOptionsProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_service_options_proto_rawDescOnce sync.Once

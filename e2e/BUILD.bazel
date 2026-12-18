@@ -5,14 +5,14 @@ load("@rules_go//proto:def.bzl", "go_proto_library")
 proto_library(
     name = "shop_proto",
     srcs = ["shop/v1/shop.proto"],
-    deps = ["@tpp_mcp//protobuf/mcp/v1:mcppb_proto"],
+    deps = ["@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto"],
 )
 
 go_proto_library(
     name = "shop_go_proto",
     importpath = "example.com/shop/v1",
     proto = ":shop_proto",
-    deps = ["@tpp_mcp//protobuf/mcp/v1:mcppb_go_proto"],
+    deps = ["@tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto"],
 )
 
 go_test(
@@ -20,7 +20,7 @@ go_test(
     srcs = ["shop_test.go"],
     deps = [
         ":shop_go_proto",
-        "@tpp_mcp//protobuf/mcp/v1:mcppb_go_proto",
+        "@tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto",
         "@org_golang_google_protobuf//proto",
         "@org_golang_google_protobuf//types/descriptorpb",
     ],

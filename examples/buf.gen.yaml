@@ -2,10 +2,13 @@ version: v2
 # Single input (no paths) ensures strategy:all gets one plugin invocation with all files.
 inputs:
   - directory: proto
-# The MCP annotation types are consumed from the Buf Schema Registry rather than
-# generated here, so generated code must import them from there too. Without
-# this override protoc-gen-go emits the go_package baked into the .proto files,
-# which points at a package this repo no longer ships.
+# The Go types of the MCP annotations live in one package,
+# github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1. The .proto files of
+# the module on the BSR may carry another go_package (the version pinned in
+# buf.lock names the old protobuf/mcppb), so the override below sets it. Never
+# point it at the Buf SDK (buf.build/gen/go/the-protobuf-project/mcp/...): it
+# registers the same files as mcppbv1, and a binary that links both panics at
+# init (store#87; protobuf/mcppbv1/link_test.go fails on it).
 managed:
   enabled: true
   # Only the MCP dependency is managed. Managing the examples' own protos would
@@ -15,9 +18,9 @@ managed:
     - path: counter
     - path: todo
   override:
-    - file_option: go_package_prefix
+    - file_option: go_package
       module: buf.build/the-protobuf-project/mcp
-      value: buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go
+      value: github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1
 plugins:
   # --- Go ---
   - local: protoc-gen-go

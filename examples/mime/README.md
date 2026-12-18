@@ -93,7 +93,7 @@ the proto reaches the client, along with the metadata beside it.
 | Go | `go test ./...` — six tests, including a live MCP client over HTTP |
 | Rust | `cargo test` — three tests; the generated `resources()` parses into rmcp's types at run time, so this runs it rather than only compiling it |
 
-Go reads the annotations at run time but reaches them through `protobuf/mcppb`,
+Go reads the annotations at run time but reaches them through `protobuf/mcppbv1`,
 and Rust's prost drops options entirely, so neither generates the annotation
 types alongside the gallery.
 
@@ -108,11 +108,14 @@ the same extension numbers (51000–51006) on the same descriptor messages.
 That collision shows up in two places, which is why the isolation is twofold:
 
 - **buf** — one image cannot compile both: `field number 51000 used more than once`.
-- **Go** — one binary cannot link both: `proto: extension number 51000 is already
-  registered on message google.protobuf.ServiceOptions`.
+- **Go** — one binary cannot link two packages that register mcp.v1:
+  `proto: extension number 51000 is already registered on message
+  google.protobuf.ServiceOptions`. This one is gone: every example now uses the
+  one Go package, `protobuf/mcppbv1` (the others used to use the Buf SDK), and
+  `protobuf/mcppbv1/link_test.go` fails if a binary links both.
 
 Rust is unaffected, since prost never registers the annotations at all.
 
-So the gallery has its own buf module and its own Go module. Both fold back into
+So the gallery has its own buf module, and still its own Go module. Both fold back into
 the main examples the moment `mcp.v1` is published and every example moves to it
 together.

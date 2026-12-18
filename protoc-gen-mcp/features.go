@@ -7,7 +7,7 @@ import (
 	"google.golang.org/protobuf/types/descriptorpb"
 	"google.golang.org/protobuf/types/pluginpb"
 
-	"github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp/internal/mcpv1"
+	"github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1"
 )
 
 // features holds the resolved google.protobuf.FeatureSet of every element
@@ -31,8 +31,8 @@ type features struct {
 // (mcp.v1.codegen), computed by protoc from features.proto.
 var defaults = func() *descriptorpb.FeatureSetDefaults {
 	d := &descriptorpb.FeatureSetDefaults{}
-	if err := proto.Unmarshal(mcpv1.Defaults, d); err != nil {
-		panic(fmt.Sprintf("internal/mcpv1/defaults.binpb: %v", err))
+	if err := proto.Unmarshal(defaultsBinpb, d); err != nil {
+		panic(fmt.Sprintf("defaults.binpb: %v", err))
 	}
 	return d
 }()
@@ -218,9 +218,9 @@ func (r *features) of(kind, name string) *descriptorpb.FeatureSet {
 }
 
 // codegen is (mcp.v1.codegen) of an element.
-func (r *features) codegen(kind, name string) *mcpv1.McpFeatures {
+func (r *features) codegen(kind, name string) *mcppbv1.McpFeatures {
 	fs := r.of(kind, name)
-	m, _ := proto.GetExtension(fs, mcpv1.E_Codegen).(*mcpv1.McpFeatures)
+	m, _ := proto.GetExtension(fs, mcppbv1.E_Codegen).(*mcppbv1.McpFeatures)
 	return m
 }
 
@@ -231,9 +231,9 @@ func (r *features) codegen(kind, name string) *mcpv1.McpFeatures {
 // service become tools.
 func (a *api) annotatedOnly(service string) bool {
 	switch a.features.codegen("service", service).GetToolSelection() {
-	case mcpv1.McpFeatures_TOOL_SELECTION_ALL:
+	case mcppbv1.McpFeatures_TOOL_SELECTION_ALL:
 		return false
-	case mcpv1.McpFeatures_TOOL_SELECTION_ANNOTATED:
+	case mcppbv1.McpFeatures_TOOL_SELECTION_ANNOTATED:
 		return true
 	}
 	return a.p.annotated
@@ -243,9 +243,9 @@ func (a *api) annotatedOnly(service string) bool {
 // outputSchema.
 func (a *api) declaresOutputSchema(method string) bool {
 	switch a.features.codegen("method", method).GetOutputSchema() {
-	case mcpv1.McpFeatures_OUTPUT_SCHEMA_DECLARED:
+	case mcppbv1.McpFeatures_OUTPUT_SCHEMA_DECLARED:
 		return true
-	case mcpv1.McpFeatures_OUTPUT_SCHEMA_OMITTED:
+	case mcppbv1.McpFeatures_OUTPUT_SCHEMA_OMITTED:
 		return false
 	}
 	return a.p.outputSchema
@@ -255,9 +255,9 @@ func (a *api) declaresOutputSchema(method string) bool {
 // its first sentence where the schema is deep or shared.
 func (a *api) firstSentenceOnly(field string) bool {
 	switch a.features.codegen("field", field).GetDescriptionStyle() {
-	case mcpv1.McpFeatures_DESCRIPTION_STYLE_FULL:
+	case mcppbv1.McpFeatures_DESCRIPTION_STYLE_FULL:
 		return false
-	case mcpv1.McpFeatures_DESCRIPTION_STYLE_FIRST_SENTENCE:
+	case mcppbv1.McpFeatures_DESCRIPTION_STYLE_FIRST_SENTENCE:
 		return true
 	}
 	return a.p.shortDescriptions
@@ -267,9 +267,9 @@ func (a *api) firstSentenceOnly(field string) bool {
 // pattern, not as the list of its values.
 func (a *api) enumAsPattern(enum string, n int) bool {
 	switch a.features.codegen("enum", enum).GetEnumListing() {
-	case mcpv1.McpFeatures_ENUM_LISTING_FULL:
+	case mcppbv1.McpFeatures_ENUM_LISTING_FULL:
 		return false
-	case mcpv1.McpFeatures_ENUM_LISTING_PATTERN:
+	case mcppbv1.McpFeatures_ENUM_LISTING_PATTERN:
 		return true
 	}
 	return a.p.maxEnumValues > 0 && n > a.p.maxEnumValues

@@ -55,16 +55,12 @@ fmt:
 buf-lint:
     cd protobuf && buf lint
 
-# Regenerate protobuf/mcppb, which forwards to the Buf SDK pinned in go.mod
-# (store#87: the SDK owns the only registration of mcp.v1). After editing
-# protobuf/mcp/v1: buf push (a branch label is enough), then
-# go get buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go@<commit>,
-# then run this. It also regenerates the plugin's own copy of the mcp.v1
-# types and the features' edition defaults (protoc-gen-mcp/internal/mcpv1),
-# which come from protobuf/mcp/v1 directly (protoc and protoc-gen-go on PATH).
+# Regenerate protobuf/mcppbv1, the Go package of protobuf/mcp/v1 (protoc-gen-go
+# at the version in go.mod, built into ./bin), and the features' edition
+# defaults the plugin embeds (protoc-gen-mcp/defaults.binpb). protoc on PATH.
+# CI's "Generated mcppbv1 is current" job runs the same and fails on a diff.
 proto-gen-go:
-    go generate ./protobuf/mcppb
-    go generate ./protoc-gen-mcp/internal/mcpv1
+    go generate ./protobuf/mcppbv1 ./protoc-gen-mcp
 
 # Run all Go tests (the plugin's tests need kiln and protoc on PATH)
 test:

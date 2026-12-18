@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/resource.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -290,9 +290,9 @@ const file_mcp_v1_resource_proto_rawDesc = "" +
 	"\f_descriptionB\a\n" +
 	"\x05_sizeB\x0e\n" +
 	"\f_annotationsB\b\n" +
-	"\x06_cacheBT\n" +
+	"\x06_cacheB^\n" +
 	"\n" +
-	"com.mcp.v1B\rResourceProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"com.mcp.v1B\rResourceProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_resource_proto_rawDescOnce sync.Once

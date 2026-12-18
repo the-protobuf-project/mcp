@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/app.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -126,9 +126,9 @@ const file_mcp_v1_app_proto_rawDesc = "" +
 	"websiteUrl\x88\x01\x01\x12%\n" +
 	"\x05icons\x18\x06 \x03(\v2\x0f.mcp.v1.McpIconR\x05iconsB\b\n" +
 	"\x06_titleB\x0e\n" +
-	"\f_website_urlBO\n" +
+	"\f_website_urlBY\n" +
 	"\n" +
-	"com.mcp.v1B\bAppProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"com.mcp.v1B\bAppProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_app_proto_rawDescOnce sync.Once

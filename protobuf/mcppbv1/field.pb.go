@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/field.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -218,10 +218,10 @@ const file_mcp_v1_field_proto_rawDesc = "" +
 	"\x14MCP_FIELD_FORMAT_URI\x10\x04\x12\x19\n" +
 	"\x15MCP_FIELD_FORMAT_UUID\x10\x05\x12\x1a\n" +
 	"\x16MCP_FIELD_FORMAT_EMAIL\x10\x06\x12\x19\n" +
-	"\x15MCP_FIELD_FORMAT_BYTE\x10\aBQ\n" +
+	"\x15MCP_FIELD_FORMAT_BYTE\x10\aB[\n" +
 	"\n" +
 	"com.mcp.v1B\n" +
-	"FieldProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"FieldProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_field_proto_rawDescOnce sync.Once

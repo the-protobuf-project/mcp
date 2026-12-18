@@ -30,7 +30,7 @@
 // or a string (max_enum_values, package_suffix, rust_license) stay plugin
 // parameters.
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -398,9 +398,9 @@ const file_mcp_v1_features_proto_rawDesc = "" +
 	"\x18ENUM_LISTING_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11ENUM_LISTING_FULL\x10\x01\x12\x18\n" +
 	"\x14ENUM_LISTING_PATTERN\x10\x02:K\n" +
-	"\acodegen\x12\x1b.google.protobuf.FeatureSet\x18\x8bN \x01(\v2\x13.mcp.v1.McpFeaturesR\acodegenBT\n" +
+	"\acodegen\x12\x1b.google.protobuf.FeatureSet\x18\x8bN \x01(\v2\x13.mcp.v1.McpFeaturesR\acodegenB^\n" +
 	"\n" +
-	"com.mcp.v1B\rFeaturesProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\beditionsp\xe8\a"
+	"com.mcp.v1B\rFeaturesProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\beditionsp\xe8\a"
 
 var (
 	file_mcp_v1_features_proto_rawDescOnce sync.Once

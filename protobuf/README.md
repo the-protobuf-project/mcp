@@ -35,6 +35,49 @@ URLs. Field numbers, extension numbers, and binary message layouts are
 unchanged. Annotation syntax such as `(mcp.v1.tool)` is unchanged. The generator
 continues to recognize progress streams built against earlier published schemas.
 
+### Go
+
+The Go types of `mcp.v1` live in one package, in this repository:
+
+```bash
+go get github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1
+```
+
+```go
+import "github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1"
+```
+
+It is protoc-gen-go output of [`mcp/v1`](mcp/v1), every file including
+`features.proto`, and it is the `go_package` of every file. Do not use the
+Buf SDK package `buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1`:
+it registers the same files and extensions with protobuf-go, so a binary that
+links it next to `mcppbv1` panics at init
+(`proto: extension number 51000 is already registered`). This repository's
+test `mcppbv1/link_test.go` fails if any of its binaries links both.
+
+If you generate Go code for your own protos with buf managed mode, set the
+`go_package` of this module to `mcppbv1`, so the generated code imports it
+(a `go_package_prefix` alone would point it at the Buf SDK or at a path that
+does not exist):
+
+```yaml
+# buf.gen.yaml
+managed:
+  enabled: true
+  override:
+    - file_option: go_package
+      module: buf.build/the-protobuf-project/mcp
+      value: github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1
+```
+
+With protoc, `--go_opt=Mmcp/v1/annotations.proto=github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1`
+(one `M` per imported file) does the same. With Bazel, depend on
+`@tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto`.
+
+Maintainers: `just proto-gen-go` (`go generate ./protobuf/mcppbv1 ./protoc-gen-mcp`)
+regenerates it with protoc-gen-go at the version in `go.mod`; CI fails when
+it is stale.
+
 ## Usage
 
 Import the annotations in your `.proto` files:

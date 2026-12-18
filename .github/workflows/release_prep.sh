@@ -31,7 +31,8 @@ fi
 
 # What the module needs, as it is at the tag, and nothing else: go.mod and
 # go.sum (go_deps reads them), the protos, the plugin and e2e. Not the
-# examples, nor protobuf/mcppb (the forwarding stubs of the Buf SDK).
+# examples. (protobuf/ includes protobuf/mcppbv1, the go tool's copy of the
+# Go package; Bazel builds //protobuf/mcp/v1:mcppbv1_go_proto from the protos.)
 # git archive leaves out what is not committed.
 git archive --format=tar --prefix="$PREFIX/" HEAD -- \
   MODULE.bazel REPO.bazel BUILD.bazel .bazelignore .bazelversion \
@@ -79,8 +80,8 @@ bazel_dep(name = "tpp_mcp", version = "$VERSION")
 | Target | What it is |
 | - | - |
 | \`@tpp_mcp//protoc-gen-mcp\` | the plugin |
-| \`@tpp_mcp//protobuf/mcp/v1:mcppb_proto\` | the mcp.v1 options and the (mcp.v1.codegen) features |
-| \`@tpp_mcp//protobuf/mcp/v1:mcppb_go_proto\` | their Go code |
+| \`@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto\` | the mcp.v1 options and the (mcp.v1.codegen) features |
+| \`@tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto\` | their Go code |
 
 The archive carries SLSA build provenance (\`$ARCHIVE.intoto.jsonl\`):
 

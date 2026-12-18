@@ -12,7 +12,7 @@ import (
 
 	"github.com/the-protobuf-project/kiln/abi/go/plugin"
 	"github.com/the-protobuf-project/kiln/abi/go/plugintest"
-	"github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp/internal/mcpv1"
+	"github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1"
 )
 
 // runError runs the generator on the protos in dir with param and returns
@@ -88,7 +88,7 @@ func TestFeatureTargetChecked(t *testing.T) {
 // TestLegacyFieldFormat reads a format written as a string, before
 // McpFieldOptions.format became an enum.
 func TestLegacyFieldFormat(t *testing.T) {
-	opts := &mcpv1.McpFieldOptions{}
+	opts := &mcppbv1.McpFieldOptions{}
 	// Field 4, wire type 2 (bytes): "uri".
 	if err := proto.Unmarshal([]byte{0x22, 3, 'u', 'r', 'i'}, opts); err != nil {
 		t.Fatal(err)
@@ -96,7 +96,7 @@ func TestLegacyFieldFormat(t *testing.T) {
 	if got := legacyFieldFormat(opts); got != "uri" {
 		t.Errorf("legacyFieldFormat = %q, want uri", got)
 	}
-	if got := legacyFieldFormat(&mcpv1.McpFieldOptions{}); got != "" {
+	if got := legacyFieldFormat(&mcppbv1.McpFieldOptions{}); got != "" {
 		t.Errorf("no legacy value: %q", got)
 	}
 	if got := legacyFieldFormat(nil); got != "" {

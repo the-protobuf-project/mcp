@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/mime_type.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -122,9 +122,9 @@ const file_mcp_v1_mime_type_proto_rawDesc = "" +
 	"&MCP_MIME_TYPE_APPLICATION_OCTET_STREAM\x10\x06\x12!\n" +
 	"\x1dMCP_MIME_TYPE_APPLICATION_PDF\x10\a\x12\x1b\n" +
 	"\x17MCP_MIME_TYPE_IMAGE_PNG\x10\b\x12\x1c\n" +
-	"\x18MCP_MIME_TYPE_IMAGE_JPEG\x10\tBT\n" +
+	"\x18MCP_MIME_TYPE_IMAGE_JPEG\x10\tB^\n" +
 	"\n" +
-	"com.mcp.v1B\rMimeTypeProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"com.mcp.v1B\rMimeTypeProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_mime_type_proto_rawDescOnce sync.Once

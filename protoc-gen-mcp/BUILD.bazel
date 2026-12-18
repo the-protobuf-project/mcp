@@ -1,5 +1,5 @@
 load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
-load("//protoc-gen-mcp/bazel:defs.bzl", "testdata_links")
+load("//protoc-gen-mcp/bazel:defs.bzl", "golden_test", "testdata_links")
 
 # The test cases are data, and testdata/_bazel_editions has its own BUILD.
 # gazelle:exclude testdata
@@ -28,7 +28,7 @@ testdata_links(
         "testdata/_errors/shared_collision",
         "testdata/_errors/streaming",
     ],
-    mcp = ["//protobuf/mcp/v1:mcppb_srcs"],
+    mcp = ["//protobuf/mcp/v1:mcppbv1_srcs"],
     tools = {
         "//protoc-gen-mcp/bazel:kiln": "kiln",
         "@protobuf//:protoc": "protoc",
@@ -39,6 +39,7 @@ go_library(
     name = "protoc-gen-mcp_lib",
     srcs = [
         "cpp.go",
+        "defaults.go",
         "features.go",
         "generate.go",
         "golang.go",
@@ -69,11 +70,12 @@ go_library(
         "templates/go.tpl",
         "templates/go_shared.tpl",
         "templates/rust.tpl",
+        "defaults.binpb",
     ],
     importpath = "github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp",
     visibility = ["//visibility:private"],
     deps = [
-        "//protoc-gen-mcp/internal/mcpv1",
+        "//protobuf/mcp/v1:mcppbv1_go_proto",
         "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
         "@org_golang_google_protobuf//compiler/protogen",
         "@org_golang_google_protobuf//encoding/protowire",
@@ -113,7 +115,7 @@ go_test(
         "PROTOC": "_tools/protoc",
     },
     deps = [
-        "//protoc-gen-mcp/internal/mcpv1",
+        "//protobuf/mcp/v1:mcppbv1_go_proto",
         "@org_golang_google_protobuf//proto",
         "@org_golang_google_protobuf//types/descriptorpb",
         "@org_golang_google_protobuf//types/pluginpb",
@@ -123,4 +125,24 @@ go_test(
         "@tpp_kiln.abi//go/plugin",
         "@tpp_kiln.abi//go/plugintest",
     ],
+)
+
+# defaults.binpb is what protoc computes from //protobuf/mcp/v1's
+# features.proto now: a change to the features that is not regenerated here
+# (go generate ./protoc-gen-mcp) fails this test.
+genrule(
+    name = "defaults_now",
+    testonly = True,
+    srcs = ["//protobuf/mcp/v1:mcppbv1_descriptor_set"],
+    outs = ["defaults_now.binpb"],
+    cmd = "$(location @protobuf//:protoc) --descriptor_set_in=$(location //protobuf/mcp/v1:mcppbv1_descriptor_set) " +
+          "--edition_defaults_out=$@ --edition_defaults_minimum=PROTO2 --edition_defaults_maximum=2024 mcp/v1/features.proto",
+    tools = ["@protobuf//:protoc"],
+)
+
+golden_test(
+    name = "defaults_test",
+    generated = ":defaults_now",
+    golden = ["defaults.binpb"],
+    golden_dir = "protoc-gen-mcp/defaults.binpb",
 )

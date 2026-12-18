@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/prompt.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -351,9 +351,9 @@ const file_mcp_v1_prompt_proto_rawDesc = "" +
 	"\aMCPRole\x12\x18\n" +
 	"\x14MCP_ROLE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rMCP_ROLE_USER\x10\x01\x12\x16\n" +
-	"\x12MCP_ROLE_ASSISTANT\x10\x02BR\n" +
+	"\x12MCP_ROLE_ASSISTANT\x10\x02B\\\n" +
 	"\n" +
-	"com.mcp.v1B\vPromptProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"com.mcp.v1B\vPromptProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_prompt_proto_rawDescOnce sync.Once

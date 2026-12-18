@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/cache.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -155,10 +155,10 @@ const file_mcp_v1_cache_proto_rawDesc = "" +
 	"\rMCPCacheScope\x12\x1f\n" +
 	"\x1bMCP_CACHE_SCOPE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16MCP_CACHE_SCOPE_PUBLIC\x10\x01\x12\x1b\n" +
-	"\x17MCP_CACHE_SCOPE_PRIVATE\x10\x02BQ\n" +
+	"\x17MCP_CACHE_SCOPE_PRIVATE\x10\x02B[\n" +
 	"\n" +
 	"com.mcp.v1B\n" +
-	"CacheProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"CacheProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_cache_proto_rawDescOnce sync.Once

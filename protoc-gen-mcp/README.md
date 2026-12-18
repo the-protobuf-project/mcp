@@ -80,13 +80,13 @@ features are not released.
 main.go              the entry point and the header of the generated files
 generate.go          checks the parameters and the graph, then runs a language
 params.go            the parameters
-features.go          resolves the standard and the mcp.v1 features
+features.go          resolves the standard and the mcp.v1 features (types: protobuf/mcppbv1)
 model.go, tools.go   the graph, the services and the tools
 options*.go          the mcp.v1 options
 schema*.go           the JSON Schemas
 golang.go rust.go cpp.go  the three languages
 render.go templates/ the layout of the generated files
-internal/mcpv1/      Go types of mcp/v1 and the features' edition defaults (go generate)
+defaults.go, defaults.binpb  the features' edition defaults, from features.proto (go generate)
 testdata/NAME/       a case: proto/ the protos, params, golden/ the output
 testdata/_errors/    protos of the runs that must fail (errors_test.go)
 ```

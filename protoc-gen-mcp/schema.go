@@ -7,7 +7,7 @@ import (
 
 	"buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 
-	"github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp/internal/mcpv1"
+	"github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1"
 )
 
 // kindToType maps a protobuf scalar type, as the graph names it, to a JSON
@@ -226,11 +226,11 @@ func (a *api) messageSchemaPath(m *message, openAI bool, schemaDesc string, w *w
 }
 
 // mcpField is (mcp.v1.field) of f, or nil.
-func mcpField(f *field) *mcpv1.McpFieldOptions {
+func mcpField(f *field) *mcppbv1.McpFieldOptions {
 	if f.mapValue {
 		return nil
 	}
-	opts := &mcpv1.McpFieldOptions{}
+	opts := &mcppbv1.McpFieldOptions{}
 	if !option(f.Node, "mcp.v1.field", opts) {
 		return nil
 	}
@@ -369,12 +369,12 @@ type enumDescriptions struct {
 
 func enumDescriptionsOf(e *enum) enumDescriptions {
 	out := enumDescriptions{values: map[string]string{}}
-	opts := &mcpv1.McpEnumOptions{}
+	opts := &mcppbv1.McpEnumOptions{}
 	if option(e.Node, "mcp.v1.enum", opts) && opts.GetDescription() != "" {
 		out.enumDesc = opts.GetDescription()
 	}
 	for _, v := range e.Values {
-		vo := &mcpv1.McpEnumValueOptions{}
+		vo := &mcppbv1.McpEnumValueOptions{}
 		if option(v.Node, "mcp.v1.enum_value", vo) && vo.GetDescription() != "" {
 			out.values[shortName(v.Name)] = vo.GetDescription()
 		}

@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/annotations.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -126,9 +126,9 @@ const file_mcp_v1_annotations_proto_rawDesc = "" +
 	"\x05field\x12\x1d.google.protobuf.FieldOptions\x18\xbc\x8e\x03 \x01(\v2\x17.mcp.v1.McpFieldOptionsR\x05field\x88\x01\x01:M\n" +
 	"\x04enum\x12\x1c.google.protobuf.EnumOptions\x18\xbd\x8e\x03 \x01(\v2\x16.mcp.v1.McpEnumOptionsR\x04enum\x88\x01\x01:b\n" +
 	"\n" +
-	"enum_value\x12!.google.protobuf.EnumValueOptions\x18\xbe\x8e\x03 \x01(\v2\x1b.mcp.v1.McpEnumValueOptionsR\tenumValue\x88\x01\x01BW\n" +
+	"enum_value\x12!.google.protobuf.EnumValueOptions\x18\xbe\x8e\x03 \x01(\v2\x1b.mcp.v1.McpEnumValueOptionsR\tenumValue\x88\x01\x01Ba\n" +
 	"\n" +
-	"com.mcp.v1B\x10AnnotationsProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"com.mcp.v1B\x10AnnotationsProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var file_mcp_v1_annotations_proto_goTypes = []any{
 	(*descriptorpb.ServiceOptions)(nil),   // 0: google.protobuf.ServiceOptions

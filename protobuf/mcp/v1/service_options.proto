@@ -6,7 +6,7 @@ import "mcp/v1/app.proto";
 import "mcp/v1/cache.proto";
 import "mcp/v1/resource.proto";
 
-option go_package = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppb";
+option go_package = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1";
 option java_multiple_files = true;
 option java_outer_classname = "ServiceOptionsProto";
 option java_package = "com.mcp.v1";

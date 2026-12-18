@@ -3,9 +3,10 @@ servers, and the mcp.v1 options and code generation features it reads.
 
 Depend on it with bazel_dep(name = "tpp_mcp", version = "X.Y.Z"):
 
-    @tpp_mcp//protoc-gen-mcp                     the plugin (go_binary)
-    @tpp_mcp//protobuf/mcp/v1:mcppb_proto        mcp.v1 options and features
-    @tpp_mcp//protobuf/mcp/v1:mcppb_go_proto     their Go code
+    @tpp_mcp//protoc-gen-mcp                       the plugin (go_binary)
+    @tpp_mcp//protobuf/mcp/v1:mcppbv1_proto        mcp.v1 options and features
+    @tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto     their Go code (package
+                                                   .../mcp/v2/protobuf/mcppbv1)
 
 Formerly the module "mcp", which was never published to the BCR. Its
 version is the release version of the whole repository (the Go module
@@ -49,7 +50,6 @@ go_deps.from_file(go_mod = "//:go.mod")
 use_repo(
     go_deps,
     "build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go",
-    "build_buf_gen_go_the_protobuf_project_mcp_protocolbuffers_go",
     "org_golang_google_protobuf",
 )
 

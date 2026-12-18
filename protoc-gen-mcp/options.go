@@ -5,12 +5,12 @@ import (
 
 	"google.golang.org/protobuf/encoding/protowire"
 
-	"github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp/internal/mcpv1"
+	"github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1"
 )
 
 // serviceOptions reads (mcp.v1.service) of a service, or nil.
 func serviceOptions(s *serviceNode) *MCPServiceOpts {
-	ext := &mcpv1.McpServiceOptions{}
+	ext := &mcppbv1.McpServiceOptions{}
 	if !option(s.Node, "mcp.v1.service", ext) {
 		return nil
 	}
@@ -34,7 +34,7 @@ func serviceOptions(s *serviceNode) *MCPServiceOpts {
 
 // convertResource maps a declared McpResource onto the template view. The
 // uri/pattern oneof decides between a resource and a resource template.
-func convertResource(res *mcpv1.McpResource) MCPResourceOpts {
+func convertResource(res *mcppbv1.McpResource) MCPResourceOpts {
 	out := MCPResourceOpts{
 		URI:         res.GetUri(),
 		URITemplate: res.GetPattern(),
@@ -69,7 +69,7 @@ func convertResource(res *mcpv1.McpResource) MCPResourceOpts {
 func (a *api) methodOptions(m *methodNode) *MCPMethodOpts {
 	result := &MCPMethodOpts{}
 	hasAnything := false
-	tool := &mcpv1.McpToolOptions{}
+	tool := &mcppbv1.McpToolOptions{}
 	if option(m.Node, "mcp.v1.tool", tool) {
 		result.ToolName = tool.GetId()
 		result.ToolTitle = tool.GetTitle()
@@ -79,7 +79,7 @@ func (a *api) methodOptions(m *methodNode) *MCPMethodOpts {
 		result.Hints = toolHints(tool)
 		hasAnything = true
 	}
-	prompt := &mcpv1.McpPrompt{}
+	prompt := &mcppbv1.McpPrompt{}
 	if option(m.Node, "mcp.v1.prompt", prompt) {
 		result.Prompt = &MCPPromptOpts{
 			Name:        prompt.GetId(),
@@ -94,7 +94,7 @@ func (a *api) methodOptions(m *methodNode) *MCPMethodOpts {
 		}
 		hasAnything = true
 	}
-	elicit := &mcpv1.McpElicitation{}
+	elicit := &mcppbv1.McpElicitation{}
 	if option(m.Node, "mcp.v1.elicitation", elicit) {
 		result.Elicitation = &MCPElicitationOpts{
 			Message:        elicit.GetMessage(),
@@ -129,7 +129,7 @@ func hasToolAnnotation(m *methodNode) bool {
 
 // toolHints collects the behavioural hints an RPC declares, or nil when it
 // declares none.
-func toolHints(ext *mcpv1.McpToolOptions) *MCPToolHints {
+func toolHints(ext *mcppbv1.McpToolOptions) *MCPToolHints {
 	hints := &MCPToolHints{
 		ReadOnly:    ext.ReadOnly,
 		Destructive: ext.Destructive,
@@ -143,7 +143,7 @@ func toolHints(ext *mcpv1.McpToolOptions) *MCPToolHints {
 }
 
 // convertIcons maps declared icons onto the template view.
-func convertIcons(icons []*mcpv1.McpIcon) []MCPIconOpts {
+func convertIcons(icons []*mcppbv1.McpIcon) []MCPIconOpts {
 	if len(icons) == 0 {
 		return nil
 	}
@@ -252,35 +252,35 @@ const (
 	elicitModeURL  = "url"
 )
 
-var fieldFormatKeywords = map[mcpv1.MCPFieldFormat]string{
-	mcpv1.MCPFieldFormat_MCP_FIELD_FORMAT_DATE_TIME: "date-time",
-	mcpv1.MCPFieldFormat_MCP_FIELD_FORMAT_DATE:      "date",
-	mcpv1.MCPFieldFormat_MCP_FIELD_FORMAT_TIME:      "time",
-	mcpv1.MCPFieldFormat_MCP_FIELD_FORMAT_URI:       "uri",
-	mcpv1.MCPFieldFormat_MCP_FIELD_FORMAT_UUID:      "uuid",
-	mcpv1.MCPFieldFormat_MCP_FIELD_FORMAT_EMAIL:     "email",
-	mcpv1.MCPFieldFormat_MCP_FIELD_FORMAT_BYTE:      "byte",
+var fieldFormatKeywords = map[mcppbv1.MCPFieldFormat]string{
+	mcppbv1.MCPFieldFormat_MCP_FIELD_FORMAT_DATE_TIME: "date-time",
+	mcppbv1.MCPFieldFormat_MCP_FIELD_FORMAT_DATE:      "date",
+	mcppbv1.MCPFieldFormat_MCP_FIELD_FORMAT_TIME:      "time",
+	mcppbv1.MCPFieldFormat_MCP_FIELD_FORMAT_URI:       "uri",
+	mcppbv1.MCPFieldFormat_MCP_FIELD_FORMAT_UUID:      "uuid",
+	mcppbv1.MCPFieldFormat_MCP_FIELD_FORMAT_EMAIL:     "email",
+	mcppbv1.MCPFieldFormat_MCP_FIELD_FORMAT_BYTE:      "byte",
 }
 
-var fieldTypeKeywords = map[mcpv1.MCPFieldType]string{
-	mcpv1.MCPFieldType_MCP_FIELD_TYPE_STRING:  "string",
-	mcpv1.MCPFieldType_MCP_FIELD_TYPE_NUMBER:  "number",
-	mcpv1.MCPFieldType_MCP_FIELD_TYPE_BOOLEAN: "boolean",
-	mcpv1.MCPFieldType_MCP_FIELD_TYPE_INTEGER: "integer",
+var fieldTypeKeywords = map[mcppbv1.MCPFieldType]string{
+	mcppbv1.MCPFieldType_MCP_FIELD_TYPE_STRING:  "string",
+	mcppbv1.MCPFieldType_MCP_FIELD_TYPE_NUMBER:  "number",
+	mcppbv1.MCPFieldType_MCP_FIELD_TYPE_BOOLEAN: "boolean",
+	mcppbv1.MCPFieldType_MCP_FIELD_TYPE_INTEGER: "integer",
 }
 
-var iconThemeNames = map[mcpv1.MCPIconTheme]string{
-	mcpv1.MCPIconTheme_MCP_ICON_THEME_LIGHT: "light",
-	mcpv1.MCPIconTheme_MCP_ICON_THEME_DARK:  "dark",
+var iconThemeNames = map[mcppbv1.MCPIconTheme]string{
+	mcppbv1.MCPIconTheme_MCP_ICON_THEME_LIGHT: "light",
+	mcppbv1.MCPIconTheme_MCP_ICON_THEME_DARK:  "dark",
 }
 
-func fieldFormatKeyword(f mcpv1.MCPFieldFormat) string { return fieldFormatKeywords[f] }
-func fieldTypeKeyword(t mcpv1.MCPFieldType) string     { return fieldTypeKeywords[t] }
-func iconTheme(t mcpv1.MCPIconTheme) string            { return iconThemeNames[t] }
+func fieldFormatKeyword(f mcppbv1.MCPFieldFormat) string { return fieldFormatKeywords[f] }
+func fieldTypeKeyword(t mcppbv1.MCPFieldType) string     { return fieldTypeKeywords[t] }
+func iconTheme(t mcppbv1.MCPIconTheme) string            { return iconThemeNames[t] }
 
 // roleName maps MCPRole to the MCP message role; UNSPECIFIED is "user".
-func roleName(r mcpv1.MCPRole) string {
-	if r == mcpv1.MCPRole_MCP_ROLE_ASSISTANT {
+func roleName(r mcppbv1.MCPRole) string {
+	if r == mcppbv1.MCPRole_MCP_ROLE_ASSISTANT {
 		return "assistant"
 	}
 	return "user"
@@ -288,11 +288,11 @@ func roleName(r mcpv1.MCPRole) string {
 
 // elicitationMode resolves the mode to "form" or "url"; unspecified is URL
 // when a url is set, else form.
-func elicitationMode(m mcpv1.MCPElicitationMode, url string) string {
+func elicitationMode(m mcppbv1.MCPElicitationMode, url string) string {
 	switch m {
-	case mcpv1.MCPElicitationMode_MCP_ELICITATION_MODE_URL:
+	case mcppbv1.MCPElicitationMode_MCP_ELICITATION_MODE_URL:
 		return elicitModeURL
-	case mcpv1.MCPElicitationMode_MCP_ELICITATION_MODE_FORM:
+	case mcppbv1.MCPElicitationMode_MCP_ELICITATION_MODE_FORM:
 		return elicitModeForm
 	}
 	if url != "" {
@@ -301,14 +301,14 @@ func elicitationMode(m mcpv1.MCPElicitationMode, url string) string {
 	return elicitModeForm
 }
 
-var cacheScopeNames = map[mcpv1.MCPCacheScope]string{
-	mcpv1.MCPCacheScope_MCP_CACHE_SCOPE_PUBLIC:  "public",
-	mcpv1.MCPCacheScope_MCP_CACHE_SCOPE_PRIVATE: "private",
+var cacheScopeNames = map[mcppbv1.MCPCacheScope]string{
+	mcppbv1.MCPCacheScope_MCP_CACHE_SCOPE_PUBLIC:  "public",
+	mcppbv1.MCPCacheScope_MCP_CACHE_SCOPE_PRIVATE: "private",
 }
 
 // cacheHint converts a declared hint, or nil. MCP puts milliseconds on the
 // wire; rounding is toward zero.
-func cacheHint(h *mcpv1.McpCacheHint) *MCPCacheOpts {
+func cacheHint(h *mcppbv1.McpCacheHint) *MCPCacheOpts {
 	if h == nil {
 		return nil
 	}
@@ -324,7 +324,7 @@ const legacyFormatFieldNumber = 4
 
 // legacyFieldFormat recovers a format written against the pre-enum schema:
 // its bytes value lands in the unknown fields.
-func legacyFieldFormat(opts *mcpv1.McpFieldOptions) string {
+func legacyFieldFormat(opts *mcppbv1.McpFieldOptions) string {
 	if opts == nil {
 		return ""
 	}

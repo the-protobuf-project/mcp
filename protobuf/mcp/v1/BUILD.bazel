@@ -7,11 +7,11 @@ load("@rules_go//proto:def.bzl", "go_proto_library")
 # protoc-gen-mcp (an extension of google.protobuf.FeatureSet). Other modules
 # depend on this to annotate their services and to set the features:
 #
-#   proto_library(deps = ["@tpp_mcp//protobuf/mcp/v1:mcppb_proto"])
+#   proto_library(deps = ["@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto"])
 #
 # Proto imports use paths like "mcp/v1/foo.proto" relative to protobuf/.
 proto_library(
-    name = "mcppb_proto",
+    name = "mcppbv1_proto",
     srcs = [
         "annotations.proto",
         "app.proto",
@@ -37,27 +37,30 @@ proto_library(
     ],
 )
 
-# The Go code of mcp.v1 at its go_package, for the go_proto_library of a proto
-# that imports it. Do not link it into a binary that also links the Buf SDK
-# (//protobuf/mcppb): both register the mcp.v1 files.
+# The Go package of mcp.v1, github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1
+# (its go_package), for Go code and for the go_proto_library of a proto that
+# imports mcp/v1. The same package as the protoc-gen-go output checked in at
+# protobuf/mcppbv1, which the go tool builds; Bazel builds it from the protos.
+# Do not link the Buf SDK of mcp.v1 next to it: both register the mcp.v1 files
+# (store#87).
 go_proto_library(
-    name = "mcppb_go_proto",
-    importpath = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppb",
-    proto = ":mcppb_proto",
+    name = "mcppbv1_go_proto",
+    importpath = "github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1",
+    proto = ":mcppbv1_proto",
     visibility = ["//visibility:public"],
 )
 
 # Every file of mcp.v1 and its imports as one FileDescriptorSet, for tools
 # that take --descriptor_set_in.
 proto_descriptor_set(
-    name = "mcppb_descriptor_set",
+    name = "mcppbv1_descriptor_set",
     visibility = ["//visibility:public"],
-    deps = [":mcppb_proto"],
+    deps = [":mcppbv1_proto"],
 )
 
 # The .proto files themselves, for tests that compile protos from a directory.
 filegroup(
-    name = "mcppb_srcs",
+    name = "mcppbv1_srcs",
     srcs = glob(["*.proto"]),
     visibility = ["//visibility:public"],
 )

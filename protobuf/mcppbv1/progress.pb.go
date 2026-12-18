@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/progress.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -194,9 +194,9 @@ const file_mcp_v1_progress_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
 	"\x05value\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x05value:\x028\x01B\x10\n" +
 	"\x0eprogress_tokenB\b\n" +
-	"\x06_totalBT\n" +
+	"\x06_totalB^\n" +
 	"\n" +
-	"com.mcp.v1B\rProgressProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"com.mcp.v1B\rProgressProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_progress_proto_rawDescOnce sync.Once

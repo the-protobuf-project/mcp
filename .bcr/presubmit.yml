@@ -12,9 +12,9 @@ tasks:
     bazel: ${{ bazel }}
     build_targets:
       - "@tpp_mcp//protoc-gen-mcp"
-      - "@tpp_mcp//protobuf/mcp/v1:mcppb_proto"
-      - "@tpp_mcp//protobuf/mcp/v1:mcppb_go_proto"
-      - "@tpp_mcp//protobuf/mcp/v1:mcppb_descriptor_set"
+      - "@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto"
+      - "@tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto"
+      - "@tpp_mcp//protobuf/mcp/v1:mcppbv1_descriptor_set"
 # e2e: a module that depends on tpp_mcp as a user would, and sets the
 # (mcp.v1.codegen) features in its own proto.
 bcr_test_module:

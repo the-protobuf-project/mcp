@@ -336,11 +336,6 @@
           "version": "v1.36.12-20260825204119-511051f7f437.2"
         },
         {
-          "importpath": "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go",
-          "sha256": "62a26eac9b858e4d9b690ee0de2b55bc2cacb3d40a7989b3473f07c2d54c176d",
-          "version": "v1.36.12-20261205102345-e5654a3caf37.2"
-        },
-        {
           "importpath": "github.com/the-protobuf-project/kiln/abi/go",
           "sha256": "f7160f67a578da228179667fdb5dfd1ecb756ba25a398b4160d0a4247507a75c",
           "version": "v0.2.0"

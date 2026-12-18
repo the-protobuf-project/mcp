@@ -15,7 +15,7 @@ import (
 	"github.com/the-protobuf-project/kiln/abi/go/irv1"
 	"github.com/the-protobuf-project/kiln/abi/go/plugin"
 	"github.com/the-protobuf-project/kiln/abi/go/plugintest"
-	"github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp/internal/mcpv1"
+	"github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1"
 )
 
 // googleAPI writes the descriptors of google/... that the protos in dir
@@ -176,31 +176,31 @@ func TestFeatureLevels(t *testing.T) {
 	const pkg = "featurecases.elementlevel2024.v1."
 	for _, c := range []struct {
 		kind, name string
-		check      func(*mcpv1.McpFeatures) bool
+		check      func(*mcppbv1.McpFeatures) bool
 	}{
-		{"file", "featurecases/elementlevel2024/v1/library.proto", func(m *mcpv1.McpFeatures) bool {
-			return m.GetToolSelection() == mcpv1.McpFeatures_TOOL_SELECTION_ANNOTATED && m.GetEnumListing() == mcpv1.McpFeatures_ENUM_LISTING_PATTERN
+		{"file", "featurecases/elementlevel2024/v1/library.proto", func(m *mcppbv1.McpFeatures) bool {
+			return m.GetToolSelection() == mcppbv1.McpFeatures_TOOL_SELECTION_ANNOTATED && m.GetEnumListing() == mcppbv1.McpFeatures_ENUM_LISTING_PATTERN
 		}},
-		{"service", pkg + "LibraryService", func(m *mcpv1.McpFeatures) bool {
-			return m.GetToolSelection() == mcpv1.McpFeatures_TOOL_SELECTION_ALL && m.GetOutputSchema() == mcpv1.McpFeatures_OUTPUT_SCHEMA_DECLARED
+		{"service", pkg + "LibraryService", func(m *mcppbv1.McpFeatures) bool {
+			return m.GetToolSelection() == mcppbv1.McpFeatures_TOOL_SELECTION_ALL && m.GetOutputSchema() == mcppbv1.McpFeatures_OUTPUT_SCHEMA_DECLARED
 		}},
-		{"method", pkg + "LibraryService.GetShelf", func(m *mcpv1.McpFeatures) bool {
-			return m.GetOutputSchema() == mcpv1.McpFeatures_OUTPUT_SCHEMA_OMITTED
+		{"method", pkg + "LibraryService.GetShelf", func(m *mcppbv1.McpFeatures) bool {
+			return m.GetOutputSchema() == mcppbv1.McpFeatures_OUTPUT_SCHEMA_OMITTED
 		}},
-		{"method", pkg + "LibraryService.ListShelves", func(m *mcpv1.McpFeatures) bool {
-			return m.GetOutputSchema() == mcpv1.McpFeatures_OUTPUT_SCHEMA_DECLARED
+		{"method", pkg + "LibraryService.ListShelves", func(m *mcppbv1.McpFeatures) bool {
+			return m.GetOutputSchema() == mcppbv1.McpFeatures_OUTPUT_SCHEMA_DECLARED
 		}},
-		{"message", pkg + "Shelf", func(m *mcpv1.McpFeatures) bool {
-			return m.GetDescriptionStyle() == mcpv1.McpFeatures_DESCRIPTION_STYLE_FULL
+		{"message", pkg + "Shelf", func(m *mcppbv1.McpFeatures) bool {
+			return m.GetDescriptionStyle() == mcppbv1.McpFeatures_DESCRIPTION_STYLE_FULL
 		}},
-		{"field", pkg + "Shelf.genre", func(m *mcpv1.McpFeatures) bool {
-			return m.GetDescriptionStyle() == mcpv1.McpFeatures_DESCRIPTION_STYLE_FIRST_SENTENCE
+		{"field", pkg + "Shelf.genre", func(m *mcppbv1.McpFeatures) bool {
+			return m.GetDescriptionStyle() == mcppbv1.McpFeatures_DESCRIPTION_STYLE_FIRST_SENTENCE
 		}},
-		{"field", pkg + "Shelf.name", func(m *mcpv1.McpFeatures) bool {
-			return m.GetDescriptionStyle() == mcpv1.McpFeatures_DESCRIPTION_STYLE_FULL
+		{"field", pkg + "Shelf.name", func(m *mcppbv1.McpFeatures) bool {
+			return m.GetDescriptionStyle() == mcppbv1.McpFeatures_DESCRIPTION_STYLE_FULL
 		}},
-		{"enum", pkg + "Fill", func(m *mcpv1.McpFeatures) bool {
-			return m.GetEnumListing() == mcpv1.McpFeatures_ENUM_LISTING_FULL
+		{"enum", pkg + "Fill", func(m *mcppbv1.McpFeatures) bool {
+			return m.GetEnumListing() == mcppbv1.McpFeatures_ENUM_LISTING_FULL
 		}},
 	} {
 		if m := f.codegen(c.kind, c.name); !c.check(m) {
@@ -217,7 +217,7 @@ func TestDefaultsAreUnspecified(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		m, _ := proto.GetExtension(fs, mcpv1.E_Codegen).(*mcpv1.McpFeatures)
+		m, _ := proto.GetExtension(fs, mcppbv1.E_Codegen).(*mcppbv1.McpFeatures)
 		if m == nil || m.GetToolSelection() != 0 || m.GetOutputSchema() != 0 || m.GetDescriptionStyle() != 0 || m.GetEnumListing() != 0 {
 			t.Errorf("%s: %v", e, m)
 		}

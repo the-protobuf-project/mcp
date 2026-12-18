@@ -7,7 +7,7 @@
 package counterpbv1
 
 import (
-	v1 "buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1"
+	mcppbv1 "github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -74,7 +74,7 @@ func (x *StreamCountResponse) GetPayload() isStreamCountResponse_Payload {
 	return nil
 }
 
-func (x *StreamCountResponse) GetProgress() *v1.McpProgress {
+func (x *StreamCountResponse) GetProgress() *mcppbv1.McpProgress {
 	if x != nil {
 		if x, ok := x.Payload.(*StreamCountResponse_Progress); ok {
 			return x.Progress
@@ -101,12 +101,11 @@ type StreamCountResponse_Progress struct {
 	// notification.
 	//
 	// (-- api-linter: core::0215::foreign-type-reference=disabled
-	//
-	//	aip.dev/not-precedent: Carrying mcp.v1.McpProgress across the package
-	//	boundary is the point of this example — the MCP runtime matches on
-	//	this exact type to turn a stream message into a progress
-	//	notification, so a counter.v1-local copy would not be recognised. --)
-	Progress *v1.McpProgress `protobuf:"bytes,1,opt,name=progress,proto3,oneof"`
+	//     aip.dev/not-precedent: Carrying mcp.v1.McpProgress across the package
+	//     boundary is the point of this example — the MCP runtime matches on
+	//     this exact type to turn a stream message into a progress
+	//     notification, so a counter.v1-local copy would not be recognised. --)
+	Progress *mcppbv1.McpProgress `protobuf:"bytes,1,opt,name=progress,proto3,oneof"`
 }
 
 type StreamCountResponse_Result struct {
@@ -149,7 +148,7 @@ func file_counter_v1_counter_service_proto_rawDescGZIP() []byte {
 var file_counter_v1_counter_service_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
 var file_counter_v1_counter_service_proto_goTypes = []any{
 	(*StreamCountResponse)(nil), // 0: counter.v1.StreamCountResponse
-	(*v1.McpProgress)(nil),      // 1: mcp.v1.McpProgress
+	(*mcppbv1.McpProgress)(nil), // 1: mcp.v1.McpProgress
 	(*CountResponse)(nil),       // 2: counter.v1.CountResponse
 	(*StreamCountRequest)(nil),  // 3: counter.v1.StreamCountRequest
 }

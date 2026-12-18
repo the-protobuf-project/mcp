@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/enum.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -125,9 +125,9 @@ const file_mcp_v1_enum_proto_rawDesc = "" +
 	"\x0eMcpEnumOptions\x12 \n" +
 	"\vdescription\x18\x01 \x01(\tR\vdescription\"7\n" +
 	"\x13McpEnumValueOptions\x12 \n" +
-	"\vdescription\x18\x01 \x01(\tR\vdescriptionBP\n" +
+	"\vdescription\x18\x01 \x01(\tR\vdescriptionBZ\n" +
 	"\n" +
-	"com.mcp.v1B\tEnumProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"com.mcp.v1B\tEnumProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_enum_proto_rawDescOnce sync.Once

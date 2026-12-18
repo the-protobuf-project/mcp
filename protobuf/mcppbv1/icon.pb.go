@@ -4,7 +4,7 @@
 // 	protoc        v7.37.0
 // source: mcp/v1/icon.proto
 
-package mcpv1
+package mcppbv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -90,10 +90,9 @@ type McpIcon struct {
 	// Content-Type header is missing or too generic.
 	MimeType *string `protobuf:"bytes,2,opt,name=mime_type,json=mimeType,proto3,oneof" json:"mime_type,omitempty"`
 	// Size specification for the icon. Examples:
-	//
-	//	["48x48"]           — single fixed size
-	//	["any"]             — scalable format such as SVG
-	//	["48x48", "96x96"]  — multiple available sizes
+	//   ["48x48"]           — single fixed size
+	//   ["any"]             — scalable format such as SVG
+	//   ["48x48", "96x96"]  — multiple available sizes
 	Sizes []string `protobuf:"bytes,3,rep,name=sizes,proto3" json:"sizes,omitempty"`
 	// The background context this icon is designed for.
 	// Omit if the icon is suitable for any background.
@@ -175,9 +174,9 @@ const file_mcp_v1_icon_proto_rawDesc = "" +
 	"\fMCPIconTheme\x12\x1e\n" +
 	"\x1aMCP_ICON_THEME_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14MCP_ICON_THEME_LIGHT\x10\x01\x12\x17\n" +
-	"\x13MCP_ICON_THEME_DARK\x10\x02BP\n" +
+	"\x13MCP_ICON_THEME_DARK\x10\x02BZ\n" +
 	"\n" +
-	"com.mcp.v1B\tIconProtoP\x01Z5github.com/the-protobuf-project/mcp/v2/protobuf/mcppbb\x06proto3"
+	"com.mcp.v1B\tIconProtoP\x01Z?github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1;mcppbv1b\x06proto3"
 
 var (
 	file_mcp_v1_icon_proto_rawDescOnce sync.Once
