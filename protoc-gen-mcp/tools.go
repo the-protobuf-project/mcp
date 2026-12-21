@@ -41,24 +41,23 @@ func services(f *irv1.File) []*serviceNode {
 	return out
 }
 
-// includeMethod reports whether m of s is selected: every RPC, or with
-// tool_selection ANNOTATED (feature, else tools=annotated) only those with
-// (mcp.v1.tool). Every generator asks it first, so the languages agree.
-func (a *api) includeMethod(s *serviceNode, m *methodNode) bool {
-	return !a.annotatedOnly(s.Name) || hasToolAnnotation(m)
+// includeMethod reports whether m is selected: every RPC, or with
+// tools=annotated only those with (mcp.v1.tool). Every generator asks it first, so the languages agree.
+func (a *api) includeMethod(m *methodNode) bool {
+	return !a.p.annotated || hasToolAnnotation(m)
 }
 
-// checkToolSelection fails the run when, under ANNOTATED, an RPC carries
+// checkToolSelection fails the run when, under tools=annotated, an RPC carries
 // (mcp.v1.tool) but cannot become a tool in one of langs: the author asked
-// for it by name. Under ALL the same RPCs are skipped silently.
+// for it by name. Under tools=all the same RPCs are skipped silently.
 func (a *api) checkToolSelection(langs []string) error {
+	if !a.p.annotated {
+		return nil
+	}
 	var errs []error
 	for _, path := range a.order {
 		f := a.file(path)
 		for _, s := range services(f) {
-			if !a.annotatedOnly(s.Name) {
-				continue
-			}
 			for _, m := range s.methods {
 				if !hasToolAnnotation(m) {
 					continue
@@ -177,7 +176,7 @@ func (a *api) tools(s *serviceNode, streaming bool) []*tool {
 func (a *api) buildTools(s *serviceNode) []*tool {
 	var out []*tool
 	for _, m := range s.methods {
-		if !a.includeMethod(s, m) || m.ClientStreaming {
+		if !a.includeMethod(m) || m.ClientStreaming {
 			continue
 		}
 		var p *progress
@@ -212,7 +211,7 @@ func (a *api) buildTools(s *serviceNode) []*tool {
 			out2 = p.result
 		}
 		if out2 != nil {
-			t.output = a.outputSchemaFor(m.Name, out2)
+			t.output = a.outputSchemaFor(out2)
 		}
 		out = append(out, t)
 	}

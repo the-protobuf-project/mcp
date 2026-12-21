@@ -80,7 +80,7 @@ bazel_dep(name = "tpp_mcp", version = "$VERSION")
 | Target | What it is |
 | - | - |
 | \`@tpp_mcp//protoc-gen-mcp\` | the plugin |
-| \`@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto\` | the mcp.v1 options and the (mcp.v1.codegen) features |
+| \`@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto\` | the mcp.v1 options |
 | \`@tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto\` | their Go code |
 
 The archive carries SLSA build provenance (\`$ARCHIVE.intoto.jsonl\`):

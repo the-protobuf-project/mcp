@@ -147,7 +147,7 @@ func TestRegistration(t *testing.T) {
 	if got := mcppbv1.File_mcp_v1_annotations_proto.Path(); got != "mcp/v1/annotations.proto" {
 		t.Errorf("annotations path = %q", got)
 	}
-	if got := mcppbv1.E_Codegen.TypeDescriptor().FullName(); got != "mcp.v1.codegen" {
-		t.Errorf("codegen = %q", got)
+	if got := mcppbv1.E_Tool.TypeDescriptor().FullName(); got != "mcp.v1.tool" {
+		t.Errorf("tool = %q", got)
 	}
 }

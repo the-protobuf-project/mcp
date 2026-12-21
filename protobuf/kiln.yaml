@@ -1,0 +1,10 @@
+# Breaking changes the maintainers accept (kiln --against in CI), one entry
+# per code and node. Delete an entry after the release that follows it.
+against:
+  accept:
+    - break: removed
+      node: mcp.v1.codegen
+      reason: Never released. It used the placeholder extension number 9995 and returns with a registered number after v2.0.1.
+    - break: removed
+      node: mcp.v1.McpFeatures
+      reason: Never released. The type of mcp.v1.codegen, removed with it.

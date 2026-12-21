@@ -3,9 +3,8 @@ load("@protobuf//bazel:proto_descriptor_set.bzl", "proto_descriptor_set")
 load("@protobuf//bazel:proto_library.bzl", "proto_library")
 load("@rules_go//proto:def.bzl", "go_proto_library")
 
-# The mcp.v1 options, and features.proto, the code generation features of
-# protoc-gen-mcp (an extension of google.protobuf.FeatureSet). Other modules
-# depend on this to annotate their services and to set the features:
+# The mcp.v1 options. Other modules depend on this to annotate their
+# services:
 #
 #   proto_library(deps = ["@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto"])
 #
@@ -18,7 +17,6 @@ proto_library(
         "cache.proto",
         "elicitation.proto",
         "enum.proto",
-        "features.proto",
         "field.proto",
         "field_type.proto",
         "icon.proto",
