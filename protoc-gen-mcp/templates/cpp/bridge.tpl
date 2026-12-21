@@ -9,7 +9,7 @@ mod ffi_{{ index $.SvcSnake $svcName }} {
 
         type {{ $svcName }}McpImpl;
 {{- range $methName, $info := $methods }}
-        fn {{ $info.CppMethodName }}(self: &{{ $svcName }}McpImpl, args_json: &str) -> String;
+        fn {{ $info.CppMethodName }}(self: &{{ $svcName }}McpImpl, args_json: &str) -> Result<String>;
 {{- end }}
 
         fn new_{{ index $.SvcSnake $svcName }}_mcp() -> UniquePtr<{{ $svcName }}McpImpl>;

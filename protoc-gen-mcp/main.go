@@ -19,7 +19,7 @@ import (
 // version is the plugin's version, written in the header of each file. A
 // release stamps it (scripts/set-version.ts, and GoReleaser with
 // -ldflags "-X main.version=vX.Y.Z" from the tag).
-var version = "v2.0.1"
+var version = "v2.0.2"
 
 // options are the editions the plugin supports. The zero value is proto2 to
 // edition 2024.

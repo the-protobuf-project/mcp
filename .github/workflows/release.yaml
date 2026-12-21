@@ -35,9 +35,9 @@ name: Release
 # GitHub App cannot open pull requests on bazelbuild/bazel-central-registry.
 # That account must have signed Google's CLA.
 #
-# The release stays a draft until the BCR publish has uploaded its
-# attestations to it; then finalize publishes it, and GoReleaser and the BSR
-# push run against the published release.
+# The release stays a draft until GoReleaser has added the binaries and the BCR
+# publish its attestations; then finalize publishes it, after which it is
+# immutable. The cask and the BSR push follow the published release.
 on:
   push:
     tags: ["v*"]
@@ -109,13 +109,45 @@ jobs:
       id-token: write
       attestations: write
 
+  # GoReleaser builds the cross-platform binaries, archives and checksums and
+  # adds them to the draft that release made. It must run before finalize:
+  # this repository's releases are immutable, so a published one takes no more
+  # files (v2.0.1 has no binaries for that reason). The cask is only written
+  # here; the cask job commits it once the release is published, so brew never
+  # points at a draft.
+  goreleaser:
+    name: Binaries and cask (GoReleaser)
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Run GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: '~> v2'
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cask
+          path: dist/homebrew/Casks/protoc-gen-mcp.rb
+          if-no-files-found: error
+
   # tpp_mcp to the Bazel Central Registry: a pull request from a fork of
   # bazelbuild/bazel-central-registry, made with the BCR_PUBLISH_TOKEN secret
   # (a classic token of walle's machine account with repo and workflow
   # scopes). Skipped until that secret is set.
   bcr-enabled:
     name: Check BCR publishing
-    needs: release
+    needs: goreleaser
     runs-on: ubuntu-24.04
     outputs:
       enabled: ${{ steps.check.outputs.enabled }}
@@ -163,19 +195,40 @@ jobs:
     secrets:
       publish_token: ${{ secrets.BCR_PUBLISH_TOKEN }}
 
-  # Publishes the draft once the BCR publish (if it ran) has attached its
-  # attestations.
+  # Publishes the draft, once it has the binaries and the BCR publish (if it
+  # ran) has attached its attestations. Nothing can be added afterwards, so it
+  # first checks that every file is there; when one is missing the release
+  # stays a draft, which can be fixed and the failed jobs run again.
   finalize:
     name: Publish the GitHub release
-    needs: [verify, release, publish-bcr]
+    needs: [verify, goreleaser, publish-bcr]
     if: >-
-      ${{ always() && needs.release.result == 'success' &&
+      ${{ always() && needs.goreleaser.result == 'success' &&
       contains(fromJSON('["success", "skipped"]'), needs.publish-bcr.result) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - env:
+      - name: The draft has every file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          have="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          status=0
+          for want in checksums.txt "tpp_mcp-$VERSION.tar.gz" "tpp_mcp-$VERSION.tar.gz.intoto.jsonl" \
+            "protoc-gen-mcp_${VERSION}_"{linux,darwin}_{amd64,arm64}.tar.gz \
+            "protoc-gen-mcp_${VERSION}_windows_"{amd64,arm64}.zip; do
+            if ! grep -qxF "$want" <<<"$have"; then
+              echo "::error::the draft release has no $want"
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Publish it
+        env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
           PRERELEASE: ${{ contains(needs.verify.outputs.version, '-') }}
@@ -184,41 +237,11 @@ jobs:
           if [[ "$PRERELEASE" == true ]]; then latest=false; fi
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest="$latest"
 
-  # GoReleaser builds the cross-platform binaries, archives and checksums and
-  # uploads them to the release finalize published (release.mode:
-  # keep-existing keeps its notes). The cask is only written here; the cask
-  # job commits it, so brew never points at a draft.
-  goreleaser:
-    name: Binaries and cask (GoReleaser)
-    needs: finalize
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-      - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
-        with:
-          version: '~> v2'
-          args: release --clean
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: cask
-          path: dist/homebrew/Casks/protoc-gen-mcp.rb
-          if-no-files-found: error
-
   # walle commits the cask to the-protobuf-project/homebrew-tap, as kiln's
   # release does. A pre-release keeps the cask at the last full release.
   cask:
     name: Cask (walle)
-    needs: [verify, goreleaser]
+    needs: [verify, finalize]
     if: ${{ !contains(needs.verify.outputs.version, '-') }}
     runs-on: ubuntu-24.04
     steps:

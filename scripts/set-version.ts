@@ -6,15 +6,15 @@
 // after stamping). GoReleaser stamps the same version into its binaries
 // with -X main.version; `go install` gets the one written here.
 //
-//   node scripts/set-version.ts 2.0.1           stamp it
-//   node scripts/set-version.ts --check 2.0.1   fail unless it is stamped
+//   node scripts/set-version.ts 2.0.2           stamp it
+//   node scripts/set-version.ts --check 2.0.2   fail unless it is stamped
 //
 // A release is then:
 //
-//   node scripts/set-version.ts 2.0.1
+//   node scripts/set-version.ts 2.0.2
 //   (cd protoc-gen-mcp && kiln plugin test --update) && just generate
-//   git commit -am "release: v2.0.1"
-//   git tag v2.0.1 && git push origin HEAD v2.0.1
+//   git commit -am "release: v2.0.2"
+//   git tag v2.0.2 && git push origin HEAD v2.0.2
 //
 // The tag is vX.Y.Z, the version of the Go module
 // github.com/the-protobuf-project/mcp/v2; the release workflow

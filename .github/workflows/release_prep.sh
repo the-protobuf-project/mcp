@@ -8,7 +8,7 @@
 # (tpp_mcp-<version>.tar.gz.intoto.jsonl) and attaches to the release, and
 # prints the release notes on stdout.
 #
-# Usage: .github/workflows/release_prep.sh v2.0.1
+# Usage: .github/workflows/release_prep.sh v2.0.2
 
 set -euo pipefail
 
