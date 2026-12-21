@@ -2,8 +2,7 @@ edition = "2023";
 
 // bazelcases.editions.v1 is a test API for protoc-gen-mcp built with Bazel:
 // proto_library compiles it, and protoc runs the plugin on it as a build
-// action. Its features override the defaults at file, service, method,
-// message, field and enum level.
+// action.
 package bazelcases.editions.v1;
 
 import "google/api/annotations.proto";
@@ -11,13 +10,7 @@ import "google/api/client.proto";
 import "google/api/field_behavior.proto";
 import "google/api/resource.proto";
 import "mcp/v1/annotations.proto";
-import "mcp/v1/features.proto";
 
-option features.(mcp.v1.codegen) = {
-  tool_selection: TOOL_SELECTION_ANNOTATED
-  description_style: DESCRIPTION_STYLE_FIRST_SENTENCE
-  enum_listing: ENUM_LISTING_PATTERN
-};
 option go_package = "example.com/bazelcases/editions/v1;editionsv1";
 option java_multiple_files = true;
 option java_outer_classname = "CatalogProto";
@@ -26,11 +19,9 @@ option java_package = "com.bazelcases.editions.v1";
 // Serves the books of a catalog.
 service CatalogService {
   option (google.api.default_host) = "catalog.example.com";
-  option features.(mcp.v1.codegen) = {output_schema: OUTPUT_SCHEMA_OMITTED};
 
   // Gets a book. The book must exist.
   rpc GetBook(GetBookRequest) returns (Book) {
-    option features.(mcp.v1.codegen) = {output_schema: OUTPUT_SCHEMA_DECLARED};
     option (google.api.http) = {get: "/v1/{name=books/*}"};
     option (google.api.method_signature) = "name";
     option (mcp.v1.tool) = {};
@@ -62,10 +53,7 @@ message Book {
   string name = 1 [(google.api.field_behavior) = IDENTIFIER];
 
   // The title of the book. Shown to readers. Free text.
-  string title = 2 [
-    (google.api.field_behavior) = OPTIONAL,
-    features.(mcp.v1.codegen) = {description_style: DESCRIPTION_STYLE_FULL}
-  ];
+  string title = 2 [(google.api.field_behavior) = OPTIONAL];
 
   // The genre of the book. Set by the catalog. Never empty.
   Genre genre = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
@@ -112,7 +100,8 @@ message DeleteBookRequest {
   ];
 }
 
-// The genre of a book. Written as a pattern (the file's enum_listing).
+// The genre of a book. Written as a pattern: it has more than
+// max_enum_values values.
 enum Genre {
   // The genre is not known.
   GENRE_UNSPECIFIED = 0;
@@ -129,8 +118,6 @@ enum Genre {
 
 // The format of a book. Every value is listed.
 enum Format {
-  option features.(mcp.v1.codegen) = {enum_listing: ENUM_LISTING_FULL};
-
   // The format is not known.
   FORMAT_UNSPECIFIED = 0;
 

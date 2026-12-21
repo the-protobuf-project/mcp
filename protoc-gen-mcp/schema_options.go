@@ -1,16 +1,13 @@
 package main
 
 // schema_options.go is what a deployment may trade of a tool's schema for
-// its size. Each is off by default; a feature of protobuf/mcp/v1/features.proto
-// sets it per element, and the parameter of the same meaning is the
-// fallback:
+// its size. Each is a parameter, off by default:
 //
-//	enum_listing        max_enum_values=64      an enum with more values is a
-//	                                            pattern with examples
-//	description_style   short_descriptions=true below the request and the
-//	                                            messages it holds, a field's
-//	                                            description is its first sentence
-//	output_schema       output_schema=false     tools declare no outputSchema
+//	max_enum_values=64       an enum with more values is a pattern with
+//	                         examples
+//	short_descriptions=true  below the request and the messages it holds, a
+//	                         field's description is its first sentence
+//	output_schema=false      tools declare no outputSchema
 //
 // The server validates every request whatever its schema says.
 

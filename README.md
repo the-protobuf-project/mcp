@@ -27,16 +27,11 @@
   <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white" alt="C++17">
 </p>
 
-> **Status: v2.0.1 is prepared and not yet released.** The Go, Rust and C++
-> outputs, the `mcp.v1` options and the Bazel module are tested on this branch.
-> The release waits for one thing: the editions features in
-> [`protobuf/mcp/v1/features.proto`](protobuf/mcp/v1/features.proto) use the
-> provisional extension number 9995, and the release workflow refuses to run
-> until a registered number replaces it. Until the `v2.0.1` tag exists, the
-> `@v2.0.1`, Homebrew and `tpp_mcp` commands below do not resolve; build from a
-> checkout instead. The latest release is v1.10.0 (module
-> `github.com/the-protobuf-project/mcp`, plugin in `plugin/`), which this README
-> no longer describes.
+> **Status: v2.0.2 is the current release.** The Bazel module `tpp_mcp` is not
+> in the Bazel Central Registry yet: it waits for `tpp_kiln.abi` 0.2.0
+> ([#12442](https://github.com/bazelbuild/bazel-central-registry/pull/12442)).
+> v1.10.0 and earlier (module `github.com/the-protobuf-project/mcp`, plugin in
+> `plugin/`) are not described here.
 
 mcp is part of [The Protobuf Project](https://github.com/the-protobuf-project),
 in the Agents pillar. You annotate your gRPC services with `mcp.v1` options,
@@ -51,7 +46,7 @@ lives in [runtime-go](https://github.com/the-protobuf-project/runtime-go).
   <img src="docs/assets/pipeline.svg" alt="A .proto with mcp.v1 options goes through kiln or protoc into protoc-gen-mcp, which writes Go, Rust and C++ MCP servers for MCP clients." width="900">
 </p>
 
-A `.proto` file with `mcp.v1` options and features goes in. Either kiln
+A `.proto` file with `mcp.v1` options goes in. Either kiln
 (`kiln --emit=mcp`) or `protoc` and `buf generate` run `protoc-gen-mcp`, which
 reads kiln's API graph (IR) and facts. Under `protoc` and `buf` the plugin runs
 kiln itself to get them. Out come MCP servers: `*.pb.mcp.go` for Go,
@@ -66,7 +61,7 @@ Any MCP client (an agent, the MCP Inspector, an IDE) can then call them.
 - [How it works](#how-it-works)
 - [Features](#features)
 - [MCP annotations](#mcp-annotations)
-- [Editions features](#editions-features)
+- [Editions](#editions)
 - [Plugin options](#plugin-options)
 - [Generated code](#generated-code)
 - [Transport configuration](#transport-configuration)
@@ -106,10 +101,10 @@ newer, and Rust `rmcp` 3.1 or newer, which also backs the C++ bridge.
 
 | Channel | How |
 | --- | --- |
-| Go | `go install github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp@v2.0.1` |
+| Go | `go install github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp@v2.0.2` |
 | Homebrew | `brew install the-protobuf-project/tap/protoc-gen-mcp` (a cask) |
 | Binaries | Linux, macOS and Windows archives on [GitHub Releases](https://github.com/the-protobuf-project/mcp/releases) |
-| Bazel | `bazel_dep(name = "tpp_mcp", version = "2.0.1")`, then `@tpp_mcp//protoc-gen-mcp` |
+| Bazel | `bazel_dep(name = "tpp_mcp", version = "2.0.2")`, then `@tpp_mcp//protoc-gen-mcp` |
 | From a checkout | `go install ./protoc-gen-mcp` or `just install` |
 
 Every channel carries the same version. `go install` gives a binary named
@@ -118,7 +113,7 @@ Every channel carries the same version. `go install` gives a binary named
 ```console
 $ go install ./protoc-gen-mcp
 $ protoc-gen-mcp --version
-protoc-gen-mcp v2.0.1
+protoc-gen-mcp v2.0.2
 ```
 
 The Bazel module `tpp_mcp` gives these targets:
@@ -126,7 +121,7 @@ The Bazel module `tpp_mcp` gives these targets:
 | Label | What it is |
 | --- | --- |
 | `@tpp_mcp//protoc-gen-mcp` | The plugin (`go_binary`) |
-| `@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto` | The `mcp.v1` options and features (`proto_library`) |
+| `@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto` | The `mcp.v1` options (`proto_library`) |
 | `@tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto` | Their Go code, package `mcppbv1` |
 | `@tpp_mcp//protobuf/mcp/v1:mcppbv1_descriptor_set` | Their descriptor set |
 
@@ -161,8 +156,7 @@ Generated code imports the `mcp.v1` types, as it would
 | Other languages | The published Buf module [`buf.build/the-protobuf-project/mcp`](https://buf.build/the-protobuf-project/mcp): add it as a dependency and generate the types in your own build (see [Quick start](#quick-start)) |
 
 `mcppbv1` is protoc-gen-go output of every file in
-[`protobuf/mcp/v1`](protobuf/mcp/v1), `features.proto` included, and the
-`go_package` of each of them. **Do not use the Buf SDK Go package**
+[`protobuf/mcp/v1`](protobuf/mcp/v1), and the `go_package` of each of them. **Do not use the Buf SDK Go package**
 (`buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1`). It
 registers the same files with protobuf-go, so a binary that links it next to
 `mcppbv1` panics at start. `protobuf/mcppbv1/link_test.go` fails if any binary
@@ -339,7 +333,6 @@ describes both.
 | --- | --- |
 | Multi-language | Generates MCP server code for Go, Rust and C++ from one `.proto` file |
 | Editions | Accepts `proto2`, `proto3` and editions `2023` and `2024`, and generates from each element's resolved features, not from the syntax keyword |
-| Codegen features | `features.(mcp.v1.codegen)` sets tool selection, output schemas, description length and enum listing per file, service, method, message, field or enum ([Editions features](#editions-features)) |
 | Tools | Every unary RPC becomes an MCP tool with a JSON Schema derived from its request message, or only the annotated ones with `tools=annotated` |
 | Prompts | Attaches prompt templates to RPCs, with schema-validated arguments, through `(mcp.v1.prompt)` |
 | Field descriptions | `(mcp.v1.field) = { description: "..." }` on a message field becomes its schema description |
@@ -591,63 +584,21 @@ The value also decides how a read returns content: `text/*` and
 media type, alongside the MCP App UI resource, resource icons with light/dark
 themes, and audience/priority annotations.
 
-## Editions features
+## Editions
 
-Settings that change how code is generated, and not what the API is, are
-editions features. [`mcp/v1/features.proto`](protobuf/mcp/v1/features.proto)
-extends `google.protobuf.FeatureSet` with `(mcp.v1.codegen)`, the way
-`protoc-gen-go` defines `pb.go`. Set a feature on a file, or on any element
-it targets; nested elements inherit it. A value set in the proto wins over the
-plugin parameter it replaces.
+The plugin accepts `proto2`, `proto3` and editions `2023` and `2024`. The
+`mcp.v1` options work the same in all of them.
 
-```protobuf
-edition = "2023";
+It generates from the resolved value of each standard feature
+(`field_presence`, `enum_type`, `repeated_field_encoding`,
+`utf8_validation`, `message_encoding`, `json_format`, and edition 2024's
+`enforce_naming_style` and symbol visibility), wherever the proto sets it. A
+`LEGACY_REQUIRED` field, for example, is required in the schema. The cases
+that prove each feature are `protoc-gen-mcp/testdata/std_*`.
 
-package shop.v1;
-
-import "mcp/v1/annotations.proto";
-import "mcp/v1/features.proto";
-
-option features.(mcp.v1.codegen).tool_selection = TOOL_SELECTION_ANNOTATED;
-
-service ShopService {
-  rpc GetItem(GetItemRequest) returns (Item) {
-    option (mcp.v1.tool) = {};
-    option features.(mcp.v1.codegen).output_schema = OUTPUT_SCHEMA_OMITTED;
-  }
-
-  // Not marked with (mcp.v1.tool), so not a tool.
-  rpc PurgeItems(PurgeItemsRequest) returns (PurgeItemsResponse);
-}
-```
-
-Here `GetItem` is the only tool, and it declares no `outputSchema`; kiln and
-`protoc` generate the same code from it.
-
-| Feature | Targets | Values | Replaces the parameter |
-| --- | --- | --- | --- |
-| `tool_selection` | file, service | `TOOL_SELECTION_ALL`, `TOOL_SELECTION_ANNOTATED` | `tools` |
-| `output_schema` | file, service, method | `OUTPUT_SCHEMA_DECLARED`, `OUTPUT_SCHEMA_OMITTED` | `output_schema` |
-| `description_style` | file, message, field | `DESCRIPTION_STYLE_FULL`, `DESCRIPTION_STYLE_FIRST_SENTENCE` | `short_descriptions` |
-| `enum_listing` | file, enum | `ENUM_LISTING_FULL`, `ENUM_LISTING_PATTERN` | `max_enum_values` (the threshold itself stays a parameter) |
-
-- Every edition defaults each feature to `UNSPECIFIED`, which leaves the
-  parameter in force. A file that sets no feature generates what it did before
-  features existed.
-- Features exist only in edition files. A `proto2` or `proto3` file cannot set
-  them and gets the defaults.
-- Only bool and enum features are possible, so `max_enum_values`,
-  `package_suffix` and `rust_license` stay plugin parameters.
-- The plugin also resolves the standard features of every element
-  (`field_presence`, `enum_type`, `repeated_field_encoding`, `utf8_validation`,
-  `message_encoding`, `json_format`, and edition 2024's `enforce_naming_style`
-  and symbol visibility) and generates from the resolved value. A
-  `LEGACY_REQUIRED` field, for example, is required in the schema.
-- The cases that prove each feature are `protoc-gen-mcp/testdata/feat_*` and
-  `std_*`. With Bazel, other modules use the features through
-  `@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto`.
-- The extension number, 9995, is provisional until it is registered with
-  protobuf. It is kept in one place, and the release waits for the change.
+What the plugin generates (which RPCs become tools, output schemas, description
+length, enum listing) is set with [plugin options](#plugin-options), for the
+whole run.
 
 ## Plugin options
 
@@ -842,7 +793,7 @@ MCP_REQUEST_MAX_TOTAL_TIMEOUT=300000 npx @modelcontextprotocol/inspector
 | `go.work` | The workspace: the root module and `examples` |
 | `MODULE.bazel` | The Bazel module `tpp_mcp` |
 | `Justfile` | Common tasks: `just build`, `just install`, `just test-plugin`, `just generate` |
-| [`protobuf/mcp/v1/`](protobuf/mcp/v1) | The `mcp.v1` options and `features.proto`, published as `buf.build/the-protobuf-project/mcp` |
+| [`protobuf/mcp/v1/`](protobuf/mcp/v1) | The `mcp.v1` options, published as `buf.build/the-protobuf-project/mcp` |
 | [`protobuf/mcppbv1/`](protobuf/mcppbv1) | The Go package of `mcp.v1` (protoc-gen-go output, `go generate`) and the test that no binary links it with the Buf SDK |
 | [`protoc-gen-mcp/`](protoc-gen-mcp) | The plugin, a kiln plugin and the `go install` target |
 | `protoc-gen-mcp/templates/` | The layout of the generated Go, Rust and C++ files |
@@ -876,8 +827,6 @@ an SVG is not what its source makes.
 | Go, Rust and C++ output | Tested: golden cases, `go test`, `cargo test`, `make`, and the MCP conformance suite for each language |
 | C++ | Tools only: no prompts, resources or elicitation (see [Generated code](#generated-code)) |
 | proto2, proto3, editions 2023 and 2024 | Tested, one case per standard feature |
-| `(mcp.v1.codegen)` features | Work under kiln, `protoc` and Bazel (tested). The extension number 9995 is provisional |
-| v2.0.1 | Prepared, not tagged. The release workflow stops while the extension number is 9995 |
 | Release channels | One release on a `v*` tag publishes the Go module, the binaries, the Homebrew cask, the BSR label and `tpp_mcp` at one version |
 | Bazel Central Registry | `tpp_mcp` is not published yet. It also waits for `tpp_kiln.abi` 0.2.0 in the registry |
 | v2.0.0 | Retracted: it was published with the wrong module path |

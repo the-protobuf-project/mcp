@@ -14,7 +14,7 @@ jobs:
     # Every SVG in docs/assets is what its .diagram.ts source makes, with no
     # box too narrow for its text and nothing outside the canvas.
     name: Diagrams
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -24,7 +24,7 @@ jobs:
 
   generated:
     name: Generated mcppbv1 is current
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -34,15 +34,14 @@ jobs:
       - uses: ./.github/actions/setup-protoc
       # protobuf/mcppbv1 is the one Go package of mcp.v1: protoc-gen-go output
       # of protobuf/mcp/v1, with protoc-gen-go built from the version in
-      # go.mod. protoc-gen-mcp/defaults.binpb is the features' edition
-      # defaults. Both must be what the protos give now.
+      # go.mod. It must be what the protos give now.
       - name: Regenerate and compare
         run: |
-          go generate ./protobuf/mcppbv1 ./protoc-gen-mcp
-          if [ -n "$(git status --porcelain -- protobuf/mcppbv1 protoc-gen-mcp/defaults.binpb)" ]; then
-            git status --short -- protobuf/mcppbv1 protoc-gen-mcp/defaults.binpb
-            git diff --stat -- protobuf/mcppbv1 protoc-gen-mcp/defaults.binpb
-            echo "::error::protobuf/mcppbv1 or protoc-gen-mcp/defaults.binpb is stale: run 'just proto-gen-go' and commit"
+          go generate ./protobuf/mcppbv1
+          if [ -n "$(git status --porcelain -- protobuf/mcppbv1)" ]; then
+            git status --short -- protobuf/mcppbv1
+            git diff --stat -- protobuf/mcppbv1
+            echo "::error::protobuf/mcppbv1 is stale: run 'just proto-gen-go' and commit"
             exit 1
           fi
       # store#87: no binary of the repository links mcppbv1 and the Buf SDK
@@ -52,7 +51,7 @@ jobs:
 
   lint:
     name: Lint (Go)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -64,7 +63,7 @@ jobs:
 
   build:
     name: Build Plugin
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         goos: [darwin, linux]
@@ -82,7 +81,7 @@ jobs:
 
   test:
     name: Test (Go)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -124,7 +123,7 @@ jobs:
 
   bazel:
     name: Build & Test (Bazel)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
@@ -154,7 +153,7 @@ jobs:
 
   cpp:
     name: Build (C++)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     # A green build takes ~2 minutes. Without a cap, a hung build script sits
     # until GitHub's 6-hour default, which is how a recursive glob in build.rs
     # went unnoticed for two months.
@@ -237,7 +236,7 @@ jobs:
 
   rust:
     name: Test (Rust)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@master
@@ -267,23 +266,23 @@ jobs:
 
   kiln-lint:
     # kiln lint of the protos, with every rule on (-D warnings: a warning
-    # fails the job): the mcp.v1 options and features, and the test cases.
+    # fails the job): the mcp.v1 options, and the test cases.
     #
     # Only the proto3 test cases are linted. kiln reports
     # core::0191::proto-version on every other proto2 and editions file
     # (https://github.com/the-protobuf-project/kiln/issues/27 fixed it only
-    # for files that define FeatureSet extensions, such as features.proto)
+    # for files that define FeatureSet extensions)
     # and refuses to let that rule be allowed (kiln::lint::cannot-allow); and
     # the edition 2024 library case cannot meet
     # core::0191::file-option-consistency
     # (https://github.com/the-protobuf-project/kiln/issues/34). They are left
     # out rather than turning any rule off.
     name: Lint (kiln)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-kiln
-      - name: mcp.v1 options and features
+      - name: mcp.v1 options
         working-directory: protobuf
         run: kiln -D warnings -I . mcp/v1
       - name: Test cases (proto3 files)
@@ -304,20 +303,12 @@ jobs:
           exit $status
 
   breaking:
-    # kiln --against on the mcp.v1 options and features.proto. A released
-    # option or feature is never renumbered or retyped. Accept a meant break
+    # kiln --against on the mcp.v1 options. A released
+    # option is never renumbered or retyped. Accept a meant break
     # only in protobuf/kiln.yaml (kiln reads it from the working directory),
     # one entry per code and node, with a reason.
-    #
-    # features.proto: (mcp.v1.codegen) = 9995 is a placeholder until the
-    # number is registered in descriptor.proto, and the release workflow
-    # refuses to run while it is. No release has the file yet, so the release
-    # check below cannot see it; on main it is checked from the commit that
-    # adds it, and the PR that moves 9995 to the registered number accepts
-    # {break: renumbered, node: mcp.v1.codegen} in protobuf/kiln.yaml. Delete
-    # that entry after the next release.
     name: Breaking changes (kiln --against)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: protobuf
@@ -348,7 +339,7 @@ jobs:
 
   google-protobuf-lint:
     name: Lint (Google Protobuf)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: the-protobuf-project/setup-google-api-linter@d031174de8de0a2166bc929f24e501b914c4a5e9 # v1.1.0
@@ -357,10 +348,6 @@ jobs:
           # resolves when the linter runs from here.
           working-directory: protobuf
           paths: mcp/v1/*.proto
-          # One exception, scoped to features.proto: core::0191::proto-version,
-          # which an editions features file cannot meet. Every other rule is
-          # on for every file; see the file.
-          config: .api-linter.yaml
           # Resolve imports through the deps in buf.yaml. Today these protos only
           # import well-known types, which the linter bundles, but nothing here is
           # vendored — the first `google/api/*` import would fail to compile without it.

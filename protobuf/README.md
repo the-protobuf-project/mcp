@@ -47,8 +47,8 @@ go get github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1
 import "github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1"
 ```
 
-It is protoc-gen-go output of [`mcp/v1`](mcp/v1), every file including
-`features.proto`, and it is the `go_package` of every file. Do not use the
+It is protoc-gen-go output of [`mcp/v1`](mcp/v1), and it is the `go_package` of every file
+there. Do not use the
 Buf SDK package `buf.build/gen/go/the-protobuf-project/mcp/protocolbuffers/go/mcp/v1`:
 it registers the same files and extensions with protobuf-go, so a binary that
 links it next to `mcppbv1` panics at init
@@ -340,39 +340,6 @@ message CreateItemStreamChunk {
 rpc CreateItem(CreateItemRequest) returns (stream CreateItemStreamChunk);
 ```
 
-### Code generation features
-
-`mcp/v1/features.proto` defines editions features for protoc-gen-mcp. They change
-how the plugin writes code and schemas, not what the API is. A file in edition
-2023 or later can set them on the file and on the elements each feature
-targets:
-
-```protobuf
-edition = "2023";
-
-import "mcp/v1/features.proto";
-
-option features.(mcp.v1.codegen).tool_selection = TOOL_SELECTION_ANNOTATED;
-
-service TodoService {
-  option features.(mcp.v1.codegen).output_schema = OUTPUT_SCHEMA_OMITTED;
-}
-```
-
-| Feature | Targets | Replaces the parameter |
-| --- | --- | --- |
-| `tool_selection` | file, service | `tools` |
-| `output_schema` | file, service, method | `output_schema` |
-| `description_style` | file, message, field | `short_descriptions` |
-| `enum_listing` | file, enum | `max_enum_values` (the threshold stays a parameter) |
-
-Every feature defaults to `*_UNSPECIFIED` in every edition, which defers to the
-plugin parameter and, without one, to what the plugin always generated. proto2
-and proto3 files cannot set features and keep using the parameters.
-
-> **Note:** the extension number 9995 is provisional, pending a declaration in
-> `google/protobuf/descriptor.proto`. Do not depend on it before it is registered.
-
 ## Available Protos
 
 | File                            | Description                                                |
@@ -388,7 +355,6 @@ and proto3 files cannot set features and keep using the parameters.
 | `mcp/v1/progress.proto`         | `McpProgress` for server-streaming progress                |
 | `mcp/v1/field_type.proto`       | `MCPFieldType` enum                                        |
 | `mcp/v1/mime_type.proto`        | `MCPMimeType` enum (unreferenced — see note below)          |
-| `mcp/v1/features.proto`         | `McpFeatures`: code generation features (edition 2023)     |
 
 > **Note:** `MCPMimeType` is no longer referenced by any message. `McpResource.mime_type`
 > is a plain `string` so that resources can carry any IANA media type, per

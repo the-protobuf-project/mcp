@@ -26,10 +26,7 @@ name: Release
 # that file for the whole sequence). The verify job refuses a tag whose
 # version is not stamped.
 #
-# Not yet: protobuf/mcp/v1/features.proto declares (mcp.v1.codegen) with the
-# placeholder extension number 9995. Pushing it to the BSR, or releasing
-# tpp_mcp with it, would publish a number nobody registered, so the verify
-# job fails every release while it is there. tpp_kiln.abi@0.2.0 must also be
+# Not yet: tpp_kiln.abi@0.2.0 must be
 # in the BCR (https://github.com/bazelbuild/bazel-central-registry/pull/12442)
 # before the BCR presubmit of tpp_mcp can pass.
 #
@@ -38,9 +35,9 @@ name: Release
 # GitHub App cannot open pull requests on bazelbuild/bazel-central-registry.
 # That account must have signed Google's CLA.
 #
-# The release stays a draft until the BCR publish has uploaded its
-# attestations to it; then finalize publishes it, and GoReleaser and the BSR
-# push run against the published release.
+# The release stays a draft until GoReleaser has added the binaries and the BCR
+# publish its attestations; then finalize publishes it, after which it is
+# immutable. The cask and the BSR push follow the published release.
 on:
   push:
     tags: ["v*"]
@@ -57,7 +54,7 @@ jobs:
     # A broken tag is never published: the checks and tests run again on the
     # tag itself.
     name: Verify
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
@@ -77,12 +74,6 @@ jobs:
           fi
           node scripts/set-version.ts --check "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: The (mcp.v1.codegen) extension number is registered
-        run: |
-          if grep -nE '^[[:space:]]*McpFeatures[[:space:]]+codegen[[:space:]]*=[[:space:]]*9995[[:space:]]*;' protobuf/mcp/v1/features.proto; then
-            echo "::error file=protobuf/mcp/v1/features.proto::(mcp.v1.codegen) still uses the placeholder extension number 9995. Register a number for it in google/protobuf/descriptor.proto and use that before releasing: this release would publish 9995 to the BSR and the BCR."
-            exit 1
-          fi
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -118,14 +109,46 @@ jobs:
       id-token: write
       attestations: write
 
+  # GoReleaser builds the cross-platform binaries, archives and checksums and
+  # adds them to the draft that release made. It must run before finalize:
+  # this repository's releases are immutable, so a published one takes no more
+  # files (v2.0.1 has no binaries for that reason). The cask is only written
+  # here; the cask job commits it once the release is published, so brew never
+  # points at a draft.
+  goreleaser:
+    name: Binaries and cask (GoReleaser)
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Run GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: '~> v2'
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cask
+          path: dist/homebrew/Casks/protoc-gen-mcp.rb
+          if-no-files-found: error
+
   # tpp_mcp to the Bazel Central Registry: a pull request from a fork of
   # bazelbuild/bazel-central-registry, made with the BCR_PUBLISH_TOKEN secret
   # (a classic token of walle's machine account with repo and workflow
   # scopes). Skipped until that secret is set.
   bcr-enabled:
     name: Check BCR publishing
-    needs: release
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    needs: goreleaser
+    runs-on: ubuntu-24.04
     outputs:
       enabled: ${{ steps.check.outputs.enabled }}
     steps:
@@ -172,19 +195,40 @@ jobs:
     secrets:
       publish_token: ${{ secrets.BCR_PUBLISH_TOKEN }}
 
-  # Publishes the draft once the BCR publish (if it ran) has attached its
-  # attestations.
+  # Publishes the draft, once it has the binaries and the BCR publish (if it
+  # ran) has attached its attestations. Nothing can be added afterwards, so it
+  # first checks that every file is there; when one is missing the release
+  # stays a draft, which can be fixed and the failed jobs run again.
   finalize:
     name: Publish the GitHub release
-    needs: [verify, release, publish-bcr]
+    needs: [verify, goreleaser, publish-bcr]
     if: >-
-      ${{ always() && needs.release.result == 'success' &&
+      ${{ always() && needs.goreleaser.result == 'success' &&
       contains(fromJSON('["success", "skipped"]'), needs.publish-bcr.result) }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - env:
+      - name: The draft has every file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          have="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          status=0
+          for want in checksums.txt "tpp_mcp-$VERSION.tar.gz" "tpp_mcp-$VERSION.tar.gz.intoto.jsonl" \
+            "protoc-gen-mcp_${VERSION}_"{linux,darwin}_{amd64,arm64}.tar.gz \
+            "protoc-gen-mcp_${VERSION}_windows_"{amd64,arm64}.zip; do
+            if ! grep -qxF "$want" <<<"$have"; then
+              echo "::error::the draft release has no $want"
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Publish it
+        env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
           PRERELEASE: ${{ contains(needs.verify.outputs.version, '-') }}
@@ -193,43 +237,13 @@ jobs:
           if [[ "$PRERELEASE" == true ]]; then latest=false; fi
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest="$latest"
 
-  # GoReleaser builds the cross-platform binaries, archives and checksums and
-  # uploads them to the release finalize published (release.mode:
-  # keep-existing keeps its notes). The cask is only written here; the cask
-  # job commits it, so brew never points at a draft.
-  goreleaser:
-    name: Binaries and cask (GoReleaser)
-    needs: finalize
-    runs-on: blacksmith-4vcpu-ubuntu-2404
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-      - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
-        with:
-          version: '~> v2'
-          args: release --clean
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: cask
-          path: dist/homebrew/Casks/protoc-gen-mcp.rb
-          if-no-files-found: error
-
   # walle commits the cask to the-protobuf-project/homebrew-tap, as kiln's
   # release does. A pre-release keeps the cask at the last full release.
   cask:
     name: Cask (walle)
-    needs: [verify, goreleaser]
+    needs: [verify, finalize]
     if: ${{ !contains(needs.verify.outputs.version, '-') }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -253,7 +267,7 @@ jobs:
           [[ -n "$sha" ]] && args+=(-f sha="$sha")
           gh api -X PUT "repos/$repo/contents/$path" "${args[@]}" --jq .commit.html_url
 
-  # The mcp.v1 options and features to the Buf Schema Registry.
+  # The mcp.v1 options to the Buf Schema Registry.
   #
   # --label main as well: pushing only the version label left the module's
   # default label on a June commit, so its Go SDK resolved the newest schema
@@ -262,7 +276,7 @@ jobs:
   buf-push:
     name: Push protobuf/ to the BSR
     needs: finalize
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     env:
       MODULE: buf.build/the-protobuf-project/mcp
     steps:
@@ -293,7 +307,7 @@ jobs:
           BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
         run: |
           buf registry module settings update "$MODULE" \
-            --description "mcp.v1 options and editions features for protoc-gen-mcp: Model Context Protocol servers from gRPC services" \
+            --description "mcp.v1 options for protoc-gen-mcp: Model Context Protocol servers from gRPC services" \
             --url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
             --visibility public \
             --default-label-name main

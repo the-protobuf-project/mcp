@@ -6,27 +6,18 @@
 
 #include <grpcpp/grpcpp.h>
 #include <google/protobuf/util/json_util.h>
+#include <stdexcept>
 
 {{ .NamespaceOpen }}
 
-static std::string _mcp_error_json(const std::string& msg) {
-    std::string escaped;
-    escaped.reserve(msg.size());
-    for (char c : msg) {
-        if (c == '"') escaped += "\\\"";
-        else if (c == '\\') escaped += "\\\\";
-        else if (c == '\n') escaped += "\\n";
-        else escaped += c;
-    }
-    return "{\"error\":\"" + escaped + "\"}";
-}
-
+// A method throws when the call fails, and the Rust bridge turns the exception
+// into an MCP tool error (isError) with its message.
 [[maybe_unused]] static std::string _mcp_msg_to_json(const ::google::protobuf::Message& msg) {
     std::string json;
     ::google::protobuf::util::JsonPrintOptions opts;
     opts.preserve_proto_field_names = true;
     auto st = ::google::protobuf::util::MessageToJsonString(msg, &json, opts);
-    if (!st.ok()) return _mcp_error_json(std::string(st.message()));
+    if (!st.ok()) throw std::runtime_error(std::string(st.message()));
     return json;
 }
 {{ range $svcName, $methods := .Services }}
@@ -38,12 +29,12 @@ rust::String {{ $svcName }}McpImpl::{{ $info.CppMethodName }}(rust::Str args_jso
     {{ $info.InputType }} req;
     auto parse_st = ::google::protobuf::util::JsonStringToMessage(json, &req);
     if (!parse_st.ok())
-        return rust::String(_mcp_error_json(std::string(parse_st.message())));
+        throw std::runtime_error(std::string(parse_st.message()));
     ::grpc::ClientContext ctx;
     {{ $info.OutputType }} resp;
     auto st = stub_->{{ $info.GoName }}(&ctx, req, &resp);
     if (!st.ok())
-        return rust::String(_mcp_error_json(st.error_message()));
+        throw std::runtime_error(st.error_message());
     return rust::String(_mcp_msg_to_json(resp));
 }
 {{ end }}

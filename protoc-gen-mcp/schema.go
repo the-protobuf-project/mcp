@@ -87,9 +87,10 @@ type walk struct {
 	inDef bool
 }
 
-// short reports whether f's description keeps only its first sentence here.
-func (a *api) short(f *field, w *walk) bool {
-	return (w.inDef || w.depth >= shortDepth) && a.firstSentenceOnly(f.Name)
+// short reports whether a field's description keeps only its first sentence
+// here.
+func (a *api) short(w *walk) bool {
+	return (w.inDef || w.depth >= shortDepth) && a.p.shortDescriptions
 }
 
 // messageSchema is the JSON Schema of a message, with schemaDesc as the
@@ -126,11 +127,10 @@ func schemaJSON(s map[string]any) string {
 	return string(b)
 }
 
-// outputSchemaFor is m's schema as the outputSchema of the tool of method,
-// as JSON; empty when the tool declares none (feature output_schema, else
-// the parameter).
-func (a *api) outputSchemaFor(method string, m *message) string {
-	if !a.declaresOutputSchema(method) {
+// outputSchemaFor is m's schema as a tool's outputSchema, as JSON; empty
+// with output_schema=false.
+func (a *api) outputSchemaFor(m *message) string {
+	if !a.p.outputSchema {
 		return ""
 	}
 	return schemaJSON(a.messageSchema(m, false, ""))
@@ -323,7 +323,7 @@ func (a *api) fieldSchemaPath(f *field, openAI bool, w *walk) map[string]any {
 	desc := ""
 	if !f.mapValue {
 		desc = a.comment(f.parent.file, f.Node)
-		if a.short(f, w) {
+		if a.short(w) {
 			desc = firstSentence(desc)
 		}
 	}
@@ -391,15 +391,15 @@ func valueNames(e *enum) []string {
 	return vals
 }
 
-// enumSchema is the JSON Schema of the enum f holds. Feature enum_listing
-// of the enum, else max_enum_values, says whether it is a list or a pattern.
+// enumSchema is the JSON Schema of the enum f holds. It lists the
+// values, or is a pattern when there are more than max_enum_values.
 func (a *api) enumSchema(f *field) map[string]any {
 	e := a.enum(f.TypeName)
 	if e == nil {
 		return map[string]any{"type": "string"}
 	}
 	vals := valueNames(e)
-	if a.enumAsPattern(e.Name, len(vals)) {
+	if a.p.maxEnumValues > 0 && len(vals) > a.p.maxEnumValues {
 		return largeEnumSchema(e.Name, vals)
 	}
 	schema := map[string]any{"type": "string", "enum": vals}

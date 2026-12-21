@@ -72,7 +72,7 @@ func runTodoSuite(t *testing.T, tg target, session *mcpsdk.ClientSession, elicit
 		if tg.hasGap(gapHTTPErrorClosesSession) {
 			t.Skipf("target declares gap %q", gapHTTPErrorClosesSession)
 		}
-		todoErrors(t, tg, callCtx(t), session)
+		todoErrors(t, callCtx(t), session)
 	})
 }
 
@@ -170,7 +170,7 @@ func todoCRUD(t *testing.T, tg target, session *mcpsdk.ClientSession, elicits *e
 		},
 	})
 	requireContains(t, "create", created.text, name, title, "PRIORITY_HIGH")
-	assertStructured(t, tg, "create", created)
+	assertStructured(t, "create", created)
 
 	// The three mutating tools declare mcp.elicitation, so a conforming server
 	// must ask the client to confirm before it writes.
@@ -180,7 +180,7 @@ func todoCRUD(t *testing.T, tg target, session *mcpsdk.ClientSession, elicits *e
 
 	got := callTool(t, ctx, session, "todo_service-get_todo_v1", map[string]any{"name": name})
 	requireContains(t, "get", got.text, name, title)
-	assertStructured(t, tg, "get", got)
+	assertStructured(t, "get", got)
 
 	listed := callTool(t, ctx, session, "todo_service-list_todos_v1", map[string]any{"parent": parent})
 	requireContains(t, "list", listed.text, todoID, title)
@@ -216,7 +216,7 @@ func todoCRUD(t *testing.T, tg target, session *mcpsdk.ClientSession, elicits *e
 // with isError set, rmcp returns a JSON-RPC error -- and both are legitimate
 // under the spec, so this accepts either and only rejects a call that appears
 // to have succeeded.
-func todoErrors(t *testing.T, tg target, ctx context.Context, session *mcpsdk.ClientSession) {
+func todoErrors(t *testing.T, ctx context.Context, session *mcpsdk.ClientSession) {
 	res, err := session.CallTool(ctx, &mcpsdk.CallToolParams{
 		Name:      "todo_service-get_todo_v1",
 		Arguments: map[string]any{"name": "users/alice/todos/does-not-exist"},
@@ -228,19 +228,7 @@ func todoErrors(t *testing.T, tg target, ctx context.Context, session *mcpsdk.Cl
 		return // isError result: also reported.
 	}
 
-	body := firstText(res)
-	if tg.hasGap(gapErrorsReportedAsSuccess) {
-		// Still worth an assertion: the weaker guarantee is that the failure is
-		// at least visible in the body. Returning an empty or default-valued
-		// Todo -- a client would read that as "the resource exists" -- is a
-		// worse failure than the one being excused, and would be caught here.
-		if !strings.Contains(body, "error") {
-			t.Errorf("get_todo on a missing resource reported success and did not mention an error: %s", body)
-		}
-		t.Logf("known gap %q: failure returned as a successful result: %s", gapErrorsReportedAsSuccess, body)
-		return
-	}
-	t.Errorf("get_todo on a missing resource reported success: %s", body)
+	t.Errorf("get_todo on a missing resource reported success: %s", firstText(res))
 }
 
 // todoPrompts checks prompts/list and prompts/get against the two mcp.prompt
@@ -410,11 +398,8 @@ func callTool(t *testing.T, ctx context.Context, session *mcpsdk.ClientSession, 
 
 // assertStructured enforces the outputSchema contract: a tool that advertises
 // an output schema must return structuredContent matching it.
-func assertStructured(t *testing.T, tg target, label string, call toolCall) {
+func assertStructured(t *testing.T, label string, call toolCall) {
 	t.Helper()
-	if tg.hasGap(gapNoStructuredContent) {
-		return
-	}
 	if call.structured == nil {
 		t.Errorf("%s: tool declares an outputSchema but the result carries no structuredContent", label)
 		return
