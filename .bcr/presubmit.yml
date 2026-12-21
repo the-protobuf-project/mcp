@@ -7,7 +7,7 @@ matrix:
   bazel: ["9.x"]
 tasks:
   verify_targets:
-    name: Build the plugin and the mcp.v1 options and features
+    name: Build the plugin and the mcp.v1 options
     platform: ${{ platform }}
     bazel: ${{ bazel }}
     build_targets:
@@ -15,8 +15,8 @@ tasks:
       - "@tpp_mcp//protobuf/mcp/v1:mcppbv1_proto"
       - "@tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto"
       - "@tpp_mcp//protobuf/mcp/v1:mcppbv1_descriptor_set"
-# e2e: a module that depends on tpp_mcp as a user would, and sets the
-# (mcp.v1.codegen) features in its own proto.
+# e2e: a module that depends on tpp_mcp as a user would, and sets
+# (mcp.v1.tool) in its own proto.
 bcr_test_module:
   module_path: "e2e"
   matrix:
@@ -24,7 +24,7 @@ bcr_test_module:
     bazel: ["9.x"]
   tasks:
     run_test_module:
-      name: Use the options and features from another module
+      name: Use the options from another module
       platform: ${{ platform }}
       bazel: ${{ bazel }}
       build_targets:

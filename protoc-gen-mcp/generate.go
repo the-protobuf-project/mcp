@@ -16,8 +16,7 @@ import (
 //
 // Services, methods, messages, fields, enums, comments and options come
 // from kiln's graph (irv1); whether a field is required or only set by the
-// server comes from kiln's facts; the features of every element are
-// resolved from the request's descriptors (features.go).
+// server comes from kiln's facts.
 //
 // The graph and the facts are read a file at a time, with g.IRFile and
 // g.FactsFile: the files to generate at once, and a file that is only
@@ -37,11 +36,7 @@ func run(g *plugin.Gen) (*api, error) {
 	if err := checkVersions(g); err != nil {
 		return nil, err
 	}
-	feats, err := resolveFeatures(g.Request)
-	if err != nil {
-		return nil, err
-	}
-	a, err := newAPI(g, feats, p)
+	a, err := newAPI(g, p)
 	if err != nil {
 		return nil, err
 	}

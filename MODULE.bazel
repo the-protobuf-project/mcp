@@ -1,10 +1,10 @@
 """tpp_mcp: protoc-gen-mcp, the kiln plugin that turns gRPC services into MCP
-servers, and the mcp.v1 options and code generation features it reads.
+servers, and the mcp.v1 options it reads.
 
 Depend on it with bazel_dep(name = "tpp_mcp", version = "X.Y.Z"):
 
     @tpp_mcp//protoc-gen-mcp                       the plugin (go_binary)
-    @tpp_mcp//protobuf/mcp/v1:mcppbv1_proto        mcp.v1 options and features
+    @tpp_mcp//protobuf/mcp/v1:mcppbv1_proto        mcp.v1 options
     @tpp_mcp//protobuf/mcp/v1:mcppbv1_go_proto     their Go code (package
                                                    .../mcp/v2/protobuf/mcppbv1)
 

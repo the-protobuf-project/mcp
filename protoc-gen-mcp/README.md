@@ -46,33 +46,12 @@ longest ago go first. `KILN_PLUGIN_CACHE=off` turns it off, and
 | `rust_license` | an SPDX expression for the generated C++ bridge's Cargo.toml | none |
 | `paths`, `module`, `M` | as `protoc-gen-go` has them | |
 
-## Editions features
+## Editions
 
-`mcp/v1/features.proto` declares `(mcp.v1.codegen)`, a feature set
-extension. A file, service, method, message, field or enum can set what its
-`feature_support` allows, and a feature set overrides the parameter:
-
-```proto
-edition = "2023";
-import "mcp/v1/features.proto";
-option features.(mcp.v1.codegen) = {tool_selection: TOOL_SELECTION_ANNOTATED};
-```
-
-| Feature | Levels | Parameter it overrides |
-| --- | --- | --- |
-| `tool_selection` | file, service | `tools` |
-| `output_schema` | file, service, method | `output_schema` |
-| `description_style` | file, message, field | `short_descriptions` |
-| `enum_listing` | file, enum | `max_enum_values` |
-
-Every edition defaults each feature to `UNSPECIFIED`, which leaves the
-parameter in force. The plugin reads proto2, proto3 and editions 2023 and
-2024, and resolves the standard features (`field_presence`, `enum_type`,
-`repeated_field_encoding`, `message_encoding` and the rest) from the
-edition defaults: a `LEGACY_REQUIRED` field is required in the schema.
-
-The extension number, 9995, is not registered with protobuf yet, so these
-features are not released.
+The plugin reads proto2, proto3 and editions 2023 and 2024. kiln resolves the
+standard features (`field_presence`, `enum_type`, `repeated_field_encoding`,
+`message_encoding` and the rest) for every element, and the plugin generates
+from the resolved value: a `LEGACY_REQUIRED` field is required in the schema.
 
 ## Layout
 
@@ -80,13 +59,11 @@ features are not released.
 main.go              the entry point and the header of the generated files
 generate.go          checks the parameters and the graph, then runs a language
 params.go            the parameters
-features.go          resolves the standard and the mcp.v1 features (types: protobuf/mcppbv1)
 model.go, tools.go   the graph, the services and the tools
 options*.go          the mcp.v1 options
 schema*.go           the JSON Schemas
 golang.go rust.go cpp.go  the three languages
 render.go templates/ the layout of the generated files
-defaults.go, defaults.binpb  the features' edition defaults, from features.proto (go generate)
 testdata/NAME/       a case: proto/ the protos, params, golden/ the output
 testdata/_errors/    protos of the runs that must fail (errors_test.go)
 ```
@@ -96,7 +73,7 @@ testdata/_errors/    protos of the runs that must fail (errors_test.go)
 ```console
 $ kiln plugin test            # build, run each case, compare with golden/
 $ kiln plugin test --update   # rewrite golden/ from the output
-$ go test ./...               # the cases, the errors, and the features under kiln and protoc
+$ go test ./...               # the cases and the errors
 ```
 
 `kiln plugin test` also runs each case twice and fails when the two runs

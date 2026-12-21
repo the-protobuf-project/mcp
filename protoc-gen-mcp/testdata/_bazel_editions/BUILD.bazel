@@ -1,7 +1,7 @@
 load("@protobuf//bazel:proto_library.bzl", "proto_library")
 load("//protoc-gen-mcp/bazel:defs.bzl", "golden_test", "mcp_compile")
 
-# A case with editions features (mcp.v1.codegen), built the Bazel way:
+# An edition 2023 case, built the Bazel way:
 # proto_library compiles src/, protoc runs protoc-gen-mcp on it as a build
 # action (mcp_compile), and golden_test compares what it wrote with golden/.
 # The protos are in src/, not proto/, so "kiln plugin test" and go test,
@@ -32,6 +32,9 @@ mcp_compile(
         "lang=all",
         "paths=source_relative",
         "rust_license=Apache-2.0",
+        "tools=annotated",
+        "short_descriptions=true",
+        "max_enum_values=3",
     ],
     proto = ":catalog_proto",
 )
