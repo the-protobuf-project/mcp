@@ -27,7 +27,7 @@
   <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white" alt="C++17">
 </p>
 
-> **Status: v2.0.1 is the current release.** The Bazel module `tpp_mcp` is not
+> **Status: v2.0.2 is the current release.** The Bazel module `tpp_mcp` is not
 > in the Bazel Central Registry yet: it waits for `tpp_kiln.abi` 0.2.0
 > ([#12442](https://github.com/bazelbuild/bazel-central-registry/pull/12442)).
 > v1.10.0 and earlier (module `github.com/the-protobuf-project/mcp`, plugin in
@@ -101,10 +101,10 @@ newer, and Rust `rmcp` 3.1 or newer, which also backs the C++ bridge.
 
 | Channel | How |
 | --- | --- |
-| Go | `go install github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp@v2.0.1` |
+| Go | `go install github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp@v2.0.2` |
 | Homebrew | `brew install the-protobuf-project/tap/protoc-gen-mcp` (a cask) |
 | Binaries | Linux, macOS and Windows archives on [GitHub Releases](https://github.com/the-protobuf-project/mcp/releases) |
-| Bazel | `bazel_dep(name = "tpp_mcp", version = "2.0.1")`, then `@tpp_mcp//protoc-gen-mcp` |
+| Bazel | `bazel_dep(name = "tpp_mcp", version = "2.0.2")`, then `@tpp_mcp//protoc-gen-mcp` |
 | From a checkout | `go install ./protoc-gen-mcp` or `just install` |
 
 Every channel carries the same version. `go install` gives a binary named
@@ -113,7 +113,7 @@ Every channel carries the same version. `go install` gives a binary named
 ```console
 $ go install ./protoc-gen-mcp
 $ protoc-gen-mcp --version
-protoc-gen-mcp v2.0.1
+protoc-gen-mcp v2.0.2
 ```
 
 The Bazel module `tpp_mcp` gives these targets:

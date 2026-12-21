@@ -37,11 +37,6 @@ const (
 // assertions quietly weakened to the lowest common denominator -- and closing a
 // gap is done by deleting its entry and watching the suite go green.
 const (
-	// The Go runtime returns structuredContent alongside the text block for
-	// every tool that declares an outputSchema. The Rust and C++ generators
-	// advertise the same outputSchema but return text only, so those tools
-	// promise a contract their results do not keep.
-	gapNoStructuredContent = "structured-content"
 	// mcp.prompt is only emitted by the Go and Rust generators.
 	gapNoPrompts = "prompts"
 	// Resources and resource templates, likewise.
@@ -59,16 +54,6 @@ const (
 	// taking every later call on that session with it. Over stdio the same
 	// error is an ordinary JSON-RPC error response and the session survives.
 	gapHTTPErrorClosesSession = "http-error-closes-session"
-	// A failed RPC comes back from the C++ adapter as a *successful* tool
-	// result whose body is {"error": "..."} -- no isError, no JSON-RPC error.
-	// A client is told the call worked and handed an object that does not match
-	// the declared outputSchema.
-	//
-	// The cause is structural: the generated C++ adapter hands the Rust bridge
-	// a JSON string across the cxx boundary and has no channel for failure, so
-	// the handler wraps whatever it gets in CallToolResult::success. Fixing it
-	// means changing both templates, not this test.
-	gapErrorsReportedAsSuccess = "errors-reported-as-success"
 )
 
 // ports carries the addresses a target's process is given for one run. Both are
@@ -311,7 +296,6 @@ func targets() []target {
 			transport: transportStdio,
 			binary:    rustBinary("stdio"),
 			env:       func(ports) []string { return nil },
-			gaps:      []string{gapNoStructuredContent},
 		},
 		{
 			name:      "rust/todo/streamable-http",
@@ -328,7 +312,6 @@ func targets() []target {
 			},
 			endpoint: httpEndpoint(todoBasePath),
 			gaps: []string{
-				gapNoStructuredContent,
 				gapHTTPErrorClosesSession,
 			},
 		},
@@ -339,7 +322,6 @@ func targets() []target {
 			transport: transportStdio,
 			binary:    rustBinary("counter"),
 			env:       func(ports) []string { return nil },
-			gaps:      []string{gapNoStructuredContent},
 		},
 		{
 			// The C++ binary always starts its gRPC server and reaches it
@@ -355,12 +337,10 @@ func targets() []target {
 			fixedGRPCPort: true,
 			env:           func(ports) []string { return []string{"MCP_TRANSPORT=stdio"} },
 			gaps: []string{
-				gapNoStructuredContent,
 				gapNoPrompts,
 				gapNoResources,
 				gapNoCompletion,
 				gapNoElicitation,
-				gapErrorsReportedAsSuccess,
 			},
 		},
 		{
@@ -380,12 +360,10 @@ func targets() []target {
 			},
 			endpoint: httpEndpoint(todoBasePath),
 			gaps: []string{
-				gapNoStructuredContent,
 				gapNoPrompts,
 				gapNoResources,
 				gapNoCompletion,
 				gapNoElicitation,
-				gapErrorsReportedAsSuccess,
 			},
 		},
 	}

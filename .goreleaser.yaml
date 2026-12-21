@@ -89,13 +89,18 @@ homebrew_casks:
         end
       end
 
-# release.yaml creates and publishes the release (bazel-contrib's
-# release_ruleset, with the tpp_mcp source archive and its provenance) before
-# this runs; GoReleaser adds the binaries and checksums to it and keeps its
-# name and notes.
+# release.yaml creates the release as a draft (bazel-contrib's release_ruleset,
+# with the tpp_mcp source archive and its provenance). GoReleaser adds the
+# binaries and checksums to that draft and keeps its name and notes; the
+# workflow publishes it afterwards. A published release here is immutable, so
+# GoReleaser must neither publish it nor run after it is published.
 release:
   github:
     owner: the-protobuf-project
     name: mcp
+  draft: true
+  use_existing_draft: true
+  # So that a failed upload can be run again while it is a draft.
+  replace_existing_artifacts: true
   mode: keep-existing
   prerelease: auto

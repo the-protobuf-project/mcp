@@ -29,6 +29,23 @@ fn make_tool(name: &str, description: &str, schema_json: &str, output_schema_jso
     }
     serde_json::from_value(tool).expect("generated tool schema must be valid")
 }
+
+// What the C++ side returned for a call: the response as JSON, both as text
+// and as the structured value the tool's outputSchema describes (MCP requires
+// structuredContent of a tool that declares an outputSchema), or a tool error
+// with the message of the exception it threw.
+#[allow(dead_code)]
+fn tool_result(response: std::result::Result<String, cxx::Exception>) -> CallToolResult {
+    let text = match response {
+        Ok(text) => text,
+        Err(e) => return CallToolResult::error(vec![ContentBlock::text(e.what())]),
+    };
+    // structuredContent is always a JSON object.
+    let structured = serde_json::from_str::<Value>(&text).ok().filter(Value::is_object);
+    let mut result = CallToolResult::success(vec![ContentBlock::text(text)]);
+    result.structured_content = structured;
+    result
+}
 {{ range $svcName, $methods := .Services }}
 {{- range $methName, $info := $methods }}
 const {{ $info.ConstName }}_SCHEMA_JSON: &str = r##"{{ index $.SchemaJSON (printf "%s_%s" $svcName $methName) }}"##;
@@ -78,8 +95,7 @@ impl ServerHandler for {{ $svcName }}McpHandler {
         match request.name.as_ref() {
         {{- range $methName, $info := $methods }}
             "{{ $info.ToolName }}" => {
-                let result_json = self.inner.{{ $info.CppMethodName }}(&_args_json);
-                Ok(CallToolResult::success(vec![ContentBlock::text(result_json)]).into())
+                Ok(tool_result(self.inner.{{ $info.CppMethodName }}(&_args_json)).into())
             }
         {{- end }}
             _ => Err(McpError::internal_error(format!("unknown tool: {}", request.name), None)),
