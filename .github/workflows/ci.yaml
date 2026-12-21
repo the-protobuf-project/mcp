@@ -14,7 +14,7 @@ jobs:
     # Every SVG in docs/assets is what its .diagram.ts source makes, with no
     # box too narrow for its text and nothing outside the canvas.
     name: Diagrams
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -24,7 +24,7 @@ jobs:
 
   generated:
     name: Generated mcppbv1 is current
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -51,7 +51,7 @@ jobs:
 
   lint:
     name: Lint (Go)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -63,7 +63,7 @@ jobs:
 
   build:
     name: Build Plugin
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         goos: [darwin, linux]
@@ -81,7 +81,7 @@ jobs:
 
   test:
     name: Test (Go)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -123,7 +123,7 @@ jobs:
 
   bazel:
     name: Build & Test (Bazel)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
@@ -153,7 +153,7 @@ jobs:
 
   cpp:
     name: Build (C++)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     # A green build takes ~2 minutes. Without a cap, a hung build script sits
     # until GitHub's 6-hour default, which is how a recursive glob in build.rs
     # went unnoticed for two months.
@@ -236,7 +236,7 @@ jobs:
 
   rust:
     name: Test (Rust)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@master
@@ -278,7 +278,7 @@ jobs:
     # (https://github.com/the-protobuf-project/kiln/issues/34). They are left
     # out rather than turning any rule off.
     name: Lint (kiln)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-kiln
@@ -308,7 +308,7 @@ jobs:
     # only in protobuf/kiln.yaml (kiln reads it from the working directory),
     # one entry per code and node, with a reason.
     name: Breaking changes (kiln --against)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: protobuf
@@ -339,7 +339,7 @@ jobs:
 
   google-protobuf-lint:
     name: Lint (Google Protobuf)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: the-protobuf-project/setup-google-api-linter@d031174de8de0a2166bc929f24e501b914c4a5e9 # v1.1.0
