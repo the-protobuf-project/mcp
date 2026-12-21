@@ -12,7 +12,8 @@ import (
 )
 
 // api is kiln's graph of the request, indexed for the generators, with its
-// facts and the resolved features of every element.
+// facts. The graph has the standard editions features resolved: a field says
+// whether it is required, packed or delimited, and an enum whether it is closed.
 //
 // Only the files to generate are decoded up front. A file that is only
 // imported is decoded, graph or facts, the first time the generators follow
@@ -33,7 +34,6 @@ type api struct {
 	// messages and enums are those of the decoded files, by full name.
 	messages map[string]*message
 	enums    map[string]*enum
-	features *features
 	p        params
 	// toolsOf caches the tools of each service, by its full name.
 	toolsOf map[string][]*tool
@@ -64,11 +64,11 @@ type field struct {
 }
 
 // newAPI decodes and indexes the graph of the files to generate.
-func newAPI(g *plugin.Gen, feats *features, p params) (*api, error) {
+func newAPI(g *plugin.Gen, p params) (*api, error) {
 	a := &api{
 		g: g, files: map[string]*irv1.File{}, factsOf: map[string]bool{},
 		facts: map[factsv1.Name]*factsv1.Node{}, generate: map[string]bool{},
-		messages: map[string]*message{}, enums: map[string]*enum{}, features: feats, p: p,
+		messages: map[string]*message{}, enums: map[string]*enum{}, p: p,
 		toolsOf: map[string][]*tool{},
 	}
 	for _, fd := range g.Generate {

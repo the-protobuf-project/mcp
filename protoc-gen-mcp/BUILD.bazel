@@ -19,19 +19,17 @@ exports_files(["go.mod"])
 
 # The test cases import mcp/v1/... through a symlink, testdata/CASE/proto/mcp
 # -> protobuf/mcp, which Bazel skips (REPO.bazel). This puts the same files
-# there in the test's runfiles, with kiln and protoc at _tools/.
+# there in the test's runfiles, with kiln at _tools/.
 testdata_links(
     name = "testdata_links",
     testonly = True,
     dirs = [d[:-len("/params")] + "/proto" for d in glob(["testdata/*/params"])] + [
-        "testdata/_errors/invalid_target",
         "testdata/_errors/shared_collision",
         "testdata/_errors/streaming",
     ],
     mcp = ["//protobuf/mcp/v1:mcppbv1_srcs"],
     tools = {
         "//protoc-gen-mcp/bazel:kiln": "kiln",
-        "@protobuf//:protoc": "protoc",
     },
 )
 
@@ -39,8 +37,6 @@ go_library(
     name = "protoc-gen-mcp_lib",
     srcs = [
         "cpp.go",
-        "defaults.go",
-        "features.go",
         "generate.go",
         "golang.go",
         "main.go",
@@ -70,7 +66,6 @@ go_library(
         "templates/go.tpl",
         "templates/go_shared.tpl",
         "templates/rust.tpl",
-        "defaults.binpb",
     ],
     importpath = "github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp",
     visibility = ["//visibility:private"],
@@ -101,48 +96,24 @@ go_test(
     name = "protoc-gen-mcp_test",
     srcs = [
         "errors_test.go",
-        "features_test.go",
         "generate_test.go",
     ],
-    # The cases, the mcp.v1 protos their symlinks point to, and kiln and
-    # protoc at _tools/ (see testdata_links), relative to the test's
+    # The cases, the mcp.v1 protos their symlinks point to, and kiln
+    # at _tools/ (see testdata_links), relative to the test's
     # directory, where go_test runs.
     data = glob(["testdata/**"]) + [":testdata_links"],  # keep
     embed = [":protoc-gen-mcp_lib"],
     # keep
     env = {
         "KILN": "_tools/kiln",
-        "PROTOC": "_tools/protoc",
     },
     deps = [
         "//protobuf/mcp/v1:mcppbv1_go_proto",
         "@org_golang_google_protobuf//proto",
-        "@org_golang_google_protobuf//types/descriptorpb",
         "@org_golang_google_protobuf//types/pluginpb",
         "@tpp_kiln.abi//go/factsv1",
         "@tpp_kiln.abi//go/golden",
-        "@tpp_kiln.abi//go/irv1",
         "@tpp_kiln.abi//go/plugin",
         "@tpp_kiln.abi//go/plugintest",
     ],
-)
-
-# defaults.binpb is what protoc computes from //protobuf/mcp/v1's
-# features.proto now: a change to the features that is not regenerated here
-# (go generate ./protoc-gen-mcp) fails this test.
-genrule(
-    name = "defaults_now",
-    testonly = True,
-    srcs = ["//protobuf/mcp/v1:mcppbv1_descriptor_set"],
-    outs = ["defaults_now.binpb"],
-    cmd = "$(location @protobuf//:protoc) --descriptor_set_in=$(location //protobuf/mcp/v1:mcppbv1_descriptor_set) " +
-          "--edition_defaults_out=$@ --edition_defaults_minimum=PROTO2 --edition_defaults_maximum=2024 mcp/v1/features.proto",
-    tools = ["@protobuf//:protoc"],
-)
-
-golden_test(
-    name = "defaults_test",
-    generated = ":defaults_now",
-    golden = ["defaults.binpb"],
-    golden_dir = "protoc-gen-mcp/defaults.binpb",
 )

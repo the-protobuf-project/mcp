@@ -358,7 +358,7 @@ func (a *api) googleAPIResources(s *serviceNode) []MCPResourceOpts {
 	seen := map[string]bool{}
 	var resources []MCPResourceOpts
 	for _, m := range s.methods {
-		if !a.includeMethod(s, m) || m.ClientStreaming || m.ServerStreaming {
+		if !a.includeMethod(m) || m.ClientStreaming || m.ServerStreaming {
 			continue
 		}
 		out := a.message(m.Output)

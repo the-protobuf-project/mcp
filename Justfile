@@ -56,11 +56,10 @@ buf-lint:
     cd protobuf && buf lint
 
 # Regenerate protobuf/mcppbv1, the Go package of protobuf/mcp/v1 (protoc-gen-go
-# at the version in go.mod, built into ./bin), and the features' edition
-# defaults the plugin embeds (protoc-gen-mcp/defaults.binpb). protoc on PATH.
+# at the version in go.mod, built into ./bin). protoc on PATH.
 # CI's "Generated mcppbv1 is current" job runs the same and fails on a diff.
 proto-gen-go:
-    go generate ./protobuf/mcppbv1 ./protoc-gen-mcp
+    go generate ./protobuf/mcppbv1
 
 # Run all Go tests (the plugin's tests need kiln and protoc on PATH)
 test:
@@ -167,11 +166,11 @@ clean:
 
 
 # Push proto module to buf.build/the-protobuf-project/mcp
-buf-push: check-feature-number
+buf-push:
     cd protobuf && buf push
 
 # Push proto module with a specific label (e.g. a release tag)
-buf-push-label label: check-feature-number
+buf-push-label label:
     cd protobuf && buf push --label {{label}}
 
 # Dry-run publish Rust proto library to crates.io
@@ -182,16 +181,8 @@ publish-crates-dry:
 publish-crates:
     cd protobuf/rust && cargo publish
 
-# Fail while (mcp.v1.codegen) still uses the placeholder extension number 9995,
-# the same check as the verify job in .github/workflows/release.yaml.
-check-feature-number:
-    @if grep -nE '^[[:space:]]*McpFeatures[[:space:]]+codegen[[:space:]]*=[[:space:]]*9995[[:space:]]*;' protobuf/mcp/v1/features.proto; then \
-        echo "error: (mcp.v1.codegen) still uses the placeholder extension number 9995; register a number before releasing" >&2; \
-        exit 1; \
-    fi
-
 # Create release archives for all platforms and push protos to BSR
-release version: check-feature-number clean (build-all version)
+release version: clean (build-all version)
     mkdir -p dist
     cd bin && for f in {{bin}}-*; do \
         if echo "$f" | grep -q windows; then \

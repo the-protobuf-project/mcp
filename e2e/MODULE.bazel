@@ -1,5 +1,5 @@
 """A module that depends on tpp_mcp as any other would: its own proto sets
-the (mcp.v1.codegen) features and the (mcp.v1.tool) option. The BCR's
+the (mcp.v1.tool) option. The BCR's
 presubmit builds and tests it against each release (see .bcr/presubmit.yml).
 """
 

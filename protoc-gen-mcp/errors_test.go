@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -10,7 +9,6 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/pluginpb"
 
-	"github.com/the-protobuf-project/kiln/abi/go/plugin"
 	"github.com/the-protobuf-project/kiln/abi/go/plugintest"
 	"github.com/the-protobuf-project/mcp/v2/protobuf/mcppbv1"
 )
@@ -56,32 +54,6 @@ func TestErrors(t *testing.T) {
 				t.Errorf("error %q, want it to contain %q", got, c.want)
 			}
 		})
-	}
-}
-
-// TestFeatureTargetChecked shows that a feature on an element its
-// feature_support does not allow is refused before the plugin runs, by
-// kiln and by protoc alike.
-func TestFeatureTargetChecked(t *testing.T) {
-	kiln, err := plugin.FindKiln()
-	if err != nil {
-		t.Fatal(err)
-	}
-	dir := filepath.Join("testdata", "_errors", "invalid_target")
-	out, err := exec.Command(kiln, "--emit=descriptors=/dev/null", dir).CombinedOutput()
-	if err == nil || !strings.Contains(string(out), `field "mcp.v1.McpFeatures.tool_selection" is allowed on [file,service], not on method`) {
-		t.Errorf("kiln: %v\n%s", err, out)
-	}
-	protoc, err := protocPath()
-	if err != nil {
-		t.Skip("protoc is not installed")
-	}
-	deps := filepath.Join(t.TempDir(), "deps.binpb")
-	googleAPI(t, kiln, filepath.Join("testdata", "feat_element_level_2023", "proto"), deps)
-	cmd := exec.Command(protoc, "--descriptor_set_in="+deps, "-I", dir, "-o", "/dev/null", "featurecases/invalid/v1/library.proto")
-	out, err = cmd.CombinedOutput()
-	if err == nil || !strings.Contains(string(out), "Option mcp.v1.McpFeatures.tool_selection cannot be set on an entity of type `method`.") {
-		t.Errorf("protoc: %v\n%s", err, out)
 	}
 }
 

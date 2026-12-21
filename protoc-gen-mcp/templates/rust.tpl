@@ -30,6 +30,17 @@ fn make_tool(name: &str, description: &str, schema_json: &str, output_schema_jso
     serde_json::from_value(tool).expect("generated tool schema must be valid")
 }
 
+// The response both as text and as the structured value the tool's
+// outputSchema describes: MCP requires a tool that declares an outputSchema to
+// return structuredContent.
+#[allow(dead_code)]
+fn structured_result(value: Value) -> CallToolResult {
+    let mut result = CallToolResult::success(vec![ContentBlock::text(value.to_string())]);
+    // structuredContent is always a JSON object.
+    result.structured_content = Some(value).filter(Value::is_object);
+    result
+}
+
 fn make_tool_with_app_meta(name: &str, description: &str, schema_json: &str, output_schema_json: &str, annotations: Value, title: &str, icons: Value, app_resource_uri: &str) -> Tool {
     let mut tool = json!({
         "name": name, "description": description,
@@ -339,9 +350,7 @@ impl<T: {{ $svcName }}McpServer> ServerHandler for {{ $svcName }}McpHandler<T> {
 {{- else }}
                 let result = self.inner.{{ $info.RsMethodName }}(args).await?;
 {{- end }}
-                let text = serde_json::to_string(&result)
-                    .map_err(|e| McpError::internal_error(format!("serialize response: {e}"), None))?;
-                Ok(CallToolResult::success(vec![ContentBlock::text(text)]).into())
+                Ok(structured_result(result).into())
             }
         {{- end }}
             _ => Err(McpError::internal_error(format!("unknown tool: {}", request.name), None)),

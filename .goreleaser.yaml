@@ -57,15 +57,15 @@ snapshot:
 changelog:
   disable: true
 
-# Homebrew cask, generated and committed to the tap on each release. The url +
-# sha256 for every platform are filled in automatically from the archives below.
-# Requires a HOMEBREW_TAP_GITHUB_TOKEN secret with push access to the tap repo.
+# Homebrew cask, generated on each release. The url + sha256 for every platform
+# are filled in automatically from the archives below. GoReleaser only writes
+# it to dist/homebrew; walle (the walle GitHub App) commits it to the tap in the
+# cask job of .github/workflows/release.yaml. No tap token is needed here.
 homebrew_casks:
   - name: protoc-gen-mcp
     repository:
       owner: the-protobuf-project
       name: homebrew-tap
-      token: '{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}'
     directory: Casks
     homepage: 'https://github.com/the-protobuf-project/mcp'
     description: 'kiln and protoc plugin generating MCP server code (Go, Rust, C++) from Protobuf + gRPC definitions'
@@ -73,6 +73,9 @@ homebrew_casks:
       - protoc-gen-mcp-archive
     binaries:
       - protoc-gen-mcp
+    # Only written to dist/homebrew; walle commits it once the release is
+    # published (the cask job in .github/workflows/release.yaml).
+    skip_upload: true
     # Under protoc and buf the plugin runs kiln to get the API graph and facts
     # (kiln >= 0.2.0; the tap's kiln cask tracks the latest release).
     dependencies:
@@ -86,13 +89,18 @@ homebrew_casks:
         end
       end
 
-# release.yaml creates and publishes the release (bazel-contrib's
-# release_ruleset, with the tpp_mcp source archive and its provenance) before
-# this runs; GoReleaser adds the binaries and checksums to it and keeps its
-# name and notes.
+# release.yaml creates the release as a draft (bazel-contrib's release_ruleset,
+# with the tpp_mcp source archive and its provenance). GoReleaser adds the
+# binaries and checksums to that draft and keeps its name and notes; the
+# workflow publishes it afterwards. A published release here is immutable, so
+# GoReleaser must neither publish it nor run after it is published.
 release:
   github:
     owner: the-protobuf-project
     name: mcp
+  draft: true
+  use_existing_draft: true
+  # So that a failed upload can be run again while it is a draft.
+  replace_existing_artifacts: true
   mode: keep-existing
   prerelease: auto

@@ -1,6 +1,6 @@
 edition = "2024";
 
-// featurecases.paramsfallback.v1 is a test API for protoc-gen-mcp: no feature set, so the parameters apply (every feature is UNSPECIFIED by default in every edition).
+// featurecases.paramsfallback.v1 is a test API for protoc-gen-mcp: the parameters apply to an edition 2024 file.
 package featurecases.paramsfallback.v1;
 
 import "google/api/annotations.proto";
