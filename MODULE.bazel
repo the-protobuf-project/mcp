@@ -16,7 +16,7 @@ github.com/the-protobuf-project/mcp/v2, the binaries and the BSR label).
 module(
     name = "tpp_mcp",
     # Stamped before the release tag by scripts/set-version.ts.
-    version = "2.0.2",
+    version = "2.0.3",
 )
 
 bazel_dep(name = "rules_go", version = "0.66.0")
