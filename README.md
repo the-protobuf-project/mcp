@@ -709,11 +709,16 @@ cfg := &mcp.MCPServerConfig{
     Version:    "1.0.0",
     Transports: []mcp.Transport{mcp.TransportStdio, mcp.TransportStreamableHTTP},
     Addr:       ":8082",
-    BasePath:   "/todo/v1/todoservice/mcp",
 }
 
 todopbv1.ServeTodoServiceMCP(ctx, server, cfg)
 ```
+
+The endpoint's path comes from the proto package and service, here
+`/todo/v1/todoservice/mcp` (`TodoServiceMCPDefaultBasePath`).
+`ServeTodoServiceMCP` always sets it, so `BasePath` in the config has no effect
+there. To serve at another path, register the tools on your own server with
+`RegisterTodoServiceMCPHandler`.
 
 ### Rust progress streaming
 
