@@ -11,8 +11,8 @@ runs:
     - name: Install kiln
       shell: bash
       env:
-        KILN_VERSION: v0.2.0
-        KILN_SHA256: a29e6a87f877036c754cff4b9b4f999d5cb9b7bbd6ba1c5c55785baddd492d04
+        KILN_VERSION: v0.3.0
+        KILN_SHA256: 8a01554aaa0487ec98bb17f1bebf97e5b183263a739358d1bd10e62eb61cdf09
       run: |
         archive="kiln-$KILN_VERSION-linux-amd64.tar.gz"
         cd "$RUNNER_TEMP"

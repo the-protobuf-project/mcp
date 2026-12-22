@@ -15,14 +15,14 @@ local_path_override(
 )
 
 # TEMPORARY, as in ../MODULE.bazel: remove once
-# https://github.com/bazelbuild/bazel-central-registry/pull/12442
-# (tpp_kiln.abi@0.2.0) merges. Overrides apply only in the root module, so
+# https://github.com/bazelbuild/bazel-central-registry/pull/12519
+# (tpp_kiln.abi@0.3.0) merges. Overrides apply only in the root module, so
 # this module needs its own.
 archive_override(
     module_name = "tpp_kiln.abi",
-    integrity = "sha256-dxls8z5Qri+XET6bT5exaD42LniRjyPKjvJdw/xt4CA=",
-    strip_prefix = "kiln-abi-0.2.0",
-    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.2.0/kiln-abi-0.2.0.tar.gz"],
+    integrity = "sha256-EUHn4xlY3GebqY85VOsBNqVZ6z32U4lVyedPcXD7Nt4=",
+    strip_prefix = "kiln-abi-0.3.0",
+    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.3.0/kiln-abi-0.3.0.tar.gz"],
 )
 
 bazel_dep(name = "rules_go", version = "0.66.0")

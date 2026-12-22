@@ -1,5 +1,5 @@
-# Until tpp_kiln.abi@0.2.0 is in the BCR
-# (https://github.com/bazelbuild/bazel-central-registry/pull/12442), these
+# Until tpp_kiln.abi@0.3.0 is in the BCR
+# (https://github.com/bazelbuild/bazel-central-registry/pull/12519), these
 # tasks cannot resolve tpp_mcp's dependencies: the archive_override in
 # MODULE.bazel applies only when tpp_mcp is the root module.
 matrix:

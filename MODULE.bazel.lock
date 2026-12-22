@@ -509,7 +509,7 @@
         {
           "importpath": "github.com/the-protobuf-project/kiln/abi/go",
           "sha256": "f7160f67a578da228179667fdb5dfd1ecb756ba25a398b4160d0a4247507a75c",
-          "version": "v0.2.0"
+          "version": "v0.3.0"
         },
         {
           "importpath": "google.golang.org/protobuf",
