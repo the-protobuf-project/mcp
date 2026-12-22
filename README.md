@@ -27,9 +27,9 @@
   <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white" alt="C++17">
 </p>
 
-> **Status: v2.0.2 is the current release.** The Bazel module `tpp_mcp` is not
-> in the Bazel Central Registry yet: it waits for `tpp_kiln.abi` 0.2.0
-> ([#12442](https://github.com/bazelbuild/bazel-central-registry/pull/12442)).
+> **Status: v2.0.3 is the current release.** The Bazel module `tpp_mcp` is not
+> in the Bazel Central Registry yet: it waits for `tpp_kiln.abi` 0.3.0
+> ([#12519](https://github.com/bazelbuild/bazel-central-registry/pull/12519)).
 > v1.10.0 and earlier (module `github.com/the-protobuf-project/mcp`, plugin in
 > `plugin/`) are not described here.
 
@@ -101,10 +101,10 @@ newer, and Rust `rmcp` 3.1 or newer, which also backs the C++ bridge.
 
 | Channel | How |
 | --- | --- |
-| Go | `go install github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp@v2.0.2` |
+| Go | `go install github.com/the-protobuf-project/mcp/v2/protoc-gen-mcp@v2.0.3` |
 | Homebrew | `brew install the-protobuf-project/tap/protoc-gen-mcp` (a cask) |
 | Binaries | Linux, macOS and Windows archives on [GitHub Releases](https://github.com/the-protobuf-project/mcp/releases) |
-| Bazel | `bazel_dep(name = "tpp_mcp", version = "2.0.2")`, then `@tpp_mcp//protoc-gen-mcp` |
+| Bazel | `bazel_dep(name = "tpp_mcp", version = "2.0.3")`, then `@tpp_mcp//protoc-gen-mcp` |
 | From a checkout | `go install ./protoc-gen-mcp` or `just install` |
 
 Every channel carries the same version. `go install` gives a binary named
@@ -113,7 +113,7 @@ Every channel carries the same version. `go install` gives a binary named
 ```console
 $ go install ./protoc-gen-mcp
 $ protoc-gen-mcp --version
-protoc-gen-mcp v2.0.2
+protoc-gen-mcp v2.0.3
 ```
 
 The Bazel module `tpp_mcp` gives these targets:
@@ -131,7 +131,7 @@ The Bazel module `tpp_mcp` gives these targets:
 
 `protoc-gen-mcp` reads kiln's API graph and facts, so it needs
 [kiln](https://github.com/the-protobuf-project/kiln). It is tested with kiln
-0.2.0.
+0.3.0.
 
 | How you run it | Where the graph and facts come from | kiln must be installed |
 | --- | --- | --- |
@@ -833,7 +833,7 @@ an SVG is not what its source makes.
 | C++ | Tools only: no prompts, resources or elicitation (see [Generated code](#generated-code)) |
 | proto2, proto3, editions 2023 and 2024 | Tested, one case per standard feature |
 | Release channels | One release on a `v*` tag publishes the Go module, the binaries, the Homebrew cask, the BSR label and `tpp_mcp` at one version |
-| Bazel Central Registry | `tpp_mcp` is not published yet. It also waits for `tpp_kiln.abi` 0.2.0 in the registry |
+| Bazel Central Registry | `tpp_mcp` is not published yet. It also waits for `tpp_kiln.abi` 0.3.0 in the registry |
 | v2.0.0 | Retracted: it was published with the wrong module path |
 
 ## License

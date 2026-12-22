@@ -26,8 +26,8 @@ name: Release
 # that file for the whole sequence). The verify job refuses a tag whose
 # version is not stamped.
 #
-# Not yet: tpp_kiln.abi@0.2.0 must be
-# in the BCR (https://github.com/bazelbuild/bazel-central-registry/pull/12442)
+# Not yet: tpp_kiln.abi@0.3.0 must be
+# in the BCR (https://github.com/bazelbuild/bazel-central-registry/pull/12519)
 # before the BCR presubmit of tpp_mcp can pass.
 #
 # The BCR pull request comes from walle's machine account (BCR_PUBLISH_TOKEN
