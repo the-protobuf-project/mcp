@@ -27,6 +27,7 @@
   <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white" alt="C++17">
 </p>
 
+> [!NOTE]
 > **Status: v2.0.3 is the current release.** The Bazel module `tpp_mcp` is not
 > in the Bazel Central Registry yet: it waits for `tpp_kiln.abi` 0.3.0
 > ([#12519](https://github.com/bazelbuild/bazel-central-registry/pull/12519)).
