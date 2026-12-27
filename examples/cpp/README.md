@@ -4,84 +4,21 @@ This is a **C++ project** built with **Make**. The developer writes pure C++ (gR
 
 ## What the Developer Writes vs. What Is Generated
 
-```mermaid
-graph LR
-    subgraph "src/ — YOUR CODE"
-        direction TB
-        A["grpc_server.h / grpc_server.cc"]
-        B["todo_store.h"]
-    end
+Your code in src/ is a gRPC service and its store; everything else is generated, and the generated MCP adapter calls your service over gRPC.
 
-    subgraph "proto/generated/cpp/ — ALL GENERATED"
-        direction TB
-        C["todo/v1/*.pb.h/cc · *.grpc.pb.h/cc<br/><i>protoc + grpc_cpp_plugin</i>"]
-        D["todo/v1/todo_service.mcp.h/cc<br/><i>protoc-gen-mcp — C++ gRPC client</i>"]
-        E["rust/Cargo.toml · build.rs · lib.rs · mcp_handler.rs<br/><i>protoc-gen-mcp — full Rust project</i>"]
-        F["rust/mcp_include.h<br/><i>protoc-gen-mcp — C++ include for MCP FFI</i>"]
-        G["main.cc · Makefile<br/><i>protoc-gen-mcp — entry point + build</i>"]
-    end
-
-    A -- "uses" --> B
-    G -- "includes" --> F
-    G -- "includes" --> A
-    E -- "cxx FFI" --> D
-    D -- "gRPC call" --> A
-```
+<p align="center"><img src="../../docs/assets/layout.svg" alt="Your code in src/ is a gRPC service and its store; everything in proto/generated/cpp/ is generated, and the generated MCP adapter calls your service over gRPC." width="900"></p>
 
 ## Architecture
 
-```mermaid
-graph TB
-    subgraph Clients
-        GC["gRPC Client<br/><i>grpcurl, Go, Rust, …</i>"]
-        MC["MCP Client<br/><i>Claude, Cursor, …</i>"]
-    end
+One binary serves gRPC and MCP: the generated MCP handler reaches your service through an adapter that calls it over gRPC.
 
-    subgraph "Single Binary — built with make"
-        direction TB
-
-        subgraph "User C++ (src/)"
-            GRPC["TodoServiceGrpcImpl<br/><code>grpc_server.cc</code>"]
-            STORE[("TodoStore<br/><code>todo_store.h</code>")]
-        end
-
-        subgraph "Generated"
-            MAIN["main.cc<br/><i>starts gRPC + MCP</i>"]
-            ADAPTER["TodoServiceMcpImpl<br/><code>todo_service.mcp.cc</code><br/><i>C++ gRPC client — JSON ↔ protobuf</i>"]
-            BRIDGE["cxx::bridge<br/><code>rust/lib.rs</code>"]
-            HANDLER["rmcp ServerHandler<br/><code>rust/mcp_handler.rs</code>"]
-        end
-    end
-
-    GC -- "protobuf / HTTP/2<br/>:50051" --> GRPC
-    MC -- "JSON-RPC / streamable-http<br/>:8082" --> HANDLER
-
-    MAIN -- "starts" --> GRPC
-    MAIN -- "attaches MCP" --> BRIDGE
-
-    BRIDGE --> HANDLER
-    HANDLER -- "cxx FFI (JSON)" --> ADAPTER
-    ADAPTER -- "gRPC channel<br/>localhost:50051" --> GRPC
-    GRPC --> STORE
-```
+<p align="center"><img src="../../docs/assets/arch.svg" alt="A gRPC client reaches the user's TodoServiceGrpcImpl on :50051; an MCP client reaches the generated rmcp handler on :8082, which calls the same service through the C++ adapter over a gRPC channel." width="900"></p>
 
 ## Build Flow
 
-```mermaid
-sequenceDiagram
-    participant User
-    participant Make
-    participant Cargo
-    participant CXX
+make runs cargo for the Rust bridge, compiles the C++ and links the server.
 
-    User->>Make: make
-    Make->>Cargo: cd rust && cargo build --release
-    Cargo->>Cargo: build.rs compiles C++ bridge + proto stubs
-    Cargo->>Cargo: Exports cxx headers to rust/target/cxx_include
-    Make->>CXX: Compile main.cc, grpc_server.cc, *.mcp.cc, *.pb.cc
-    Make->>CXX: Link with libtodo_v1_mcp_cpp.a + gRPC + protobuf
-    Make->>User: server binary
-```
+<p align="center"><img src="../../docs/assets/build.svg" alt="The user runs make; make has cargo build the Rust bridge, compiles the C++ sources with the C++ compiler, links them and returns the server binary." width="900"></p>
 
 ## Build & Run
 
@@ -128,43 +65,7 @@ MCP_TRANSPORT=stdio npx @modelcontextprotocol/inspector -- ./server
 
 ## Project Layout
 
-```mermaid
-graph TD
-    subgraph "examples/"
-        direction TB
-        CPP["cpp/ — C++ project"]
-        GEN["proto/generated/cpp/ — generated sources only"]
-    end
-
-    subgraph "cpp/"
-        TPL["template/ — C++ reference templates"]
-        SRC["src/ — USER CODE (copy from template/)"]
-        MF["Makefile — build root, binary outputs here"]
-    end
-
-    subgraph "template/ — C++ only"
-        TPL_GRPC["grpc_server.h/cc"]
-        TPL_STORE["todo_store.h"]
-    end
-
-    subgraph "src/ — pure C++"
-        GRPC_S["grpc_server.h/cc — your gRPC service"]
-        STORE_H["todo_store.h — your data store"]
-        MAIN_OVERRIDE["main.cc — optional override"]
-    end
-
-    subgraph "proto/generated/cpp/"
-        MF_GEN["Makefile — delegates to cpp/"]
-        MAIN_GEN["main.cc — entry point"]
-        PROTO["todo/v1/*.pb.h/cc · *.grpc.pb.h/cc"]
-        MCP_CPP["todo/v1/todo_service.mcp.h/cc"]
-        RUST["rust/ — Cargo.toml, build.rs, lib.rs, mcp_handler.rs, mcp_include.h"]
-    end
-
-    TPL --> TPL_GRPC & TPL_STORE
-    SRC --> GRPC_S & STORE_H
-    GEN --> MF_GEN & MAIN_GEN & PROTO & MCP_CPP & RUST
-```
+<p align="center"><img src="../../docs/assets/tree.svg" alt="template/ holds reference C++ to copy into src/, src/ holds your gRPC service and store, and proto/generated/cpp/ holds only generated sources, next to a Makefile that delegates to cpp/." width="900"></p>
 
 | Path                                     | What                                                                             | Who writes it      |
 | ---------------------------------------- | -------------------------------------------------------------------------------- | ------------------ |
